@@ -243,10 +243,10 @@ setInterval(()=>{if(!s)return;if(!online||host)tick(s,held);level=s.level
  let key=s.end|| (s.got?'got':'');if(key!==prev&&key)beep(key==='retry'?120:810);prev=key
  if(!online&&s.players[me].out&&s.players.some(p=>!p.out))me=s.players.findIndex(p=>!p.out)
 },1000/60)
-let peer=null,host=false,links=[],timer,stamp=0
+let bus,stopBus,peer=null,host=false,links=[],timer,stamp=0
 const randomCode=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000)
 function resetNet(){
- clearTimeout(timer);let old=peer;peer=null;online=false;links=[];old?.destroy();host=false
+ stopBus?.();stopBus=null;clearTimeout(timer);let old=peer;peer=null;online=false;links=[];old?.destroy();host=false
 }
 function fail(t){home();showPanel('<h2>Room closed</h2><p></p>'+button('Online menu','netMenu()','primary'));menu.querySelector('p').textContent=t}
 function netMenu(){
@@ -305,20 +305,49 @@ function attach(c,p){
  links=links.filter(x=>x!==c);roster()}
  c.on('close',closed);c.on('error',closed)
 }
+function localChannel(p){
+ if(!window.BroadcastChannel)return false
+ const id=host?'host':crypto.randomUUID(),conns=new Map(),ch=bus=new BroadcastChannel('stack-pals-'+code)
+ const post=(to,type,d)=>ch.postMessage({id,to,type,d})
+ ch.onmessage=({data:m})=>{
+ if(peer!==p||m.to!==id)return
+ let c=conns.get(m.id)
+ if(!c&&(host?m.type==='hi':m.type==='ok')){
+ const events={}
+ c={open:true,seen:Date.now(),on:(k,f)=>events[k]=f,send:d=>post(m.id,'data',d),close:()=>{post(m.id,'bye');conns.delete(m.id)},events}
+ conns.set(m.id,c);attach(c,p)
+ if(host)post(m.id,'ok')
+ events.open()
+ }else if(c){
+ c.seen=Date.now()
+ if(m.type==='data')c.events.data(m.d)
+ if(m.type==='bye'){conns.delete(m.id);c.events.close()}
+ }
+ }
+ if(!host)post('host','hi')
+ let beat=setInterval(()=>{for(let [key,c] of conns){
+ if(Date.now()-c.seen>30000){conns.delete(key);c.events.close();return}
+ post(key,'ping')
+ }},3000)
+ stopBus=()=>{clearInterval(beat);for(let c of conns.values())c.close();ch.close()}
+ return true
+}
+window.addEventListener('pagehide',resetNet)
 function connect(create){
  let key=create?randomCode():$('#pin').value.trim()
  if(!/^\d{6}$/.test(key))return $('#error').textContent='Enter all six digits.'
  resetNet();code=key;host=!!create;online=true;me=0;n=1
  showPanel('<h2>Connecting…</h2><small>Setting up a direct connection</small>')
  let prefix='stackpals-mk-v1-',p
- try{p=peer=new Peer(create?prefix+code:prefix+crypto.randomUUID(),{secure:true})}catch{return fail('WebRTC is unavailable. Try Chrome or Firefox.')}
+ try{p=peer=new Peer(create?prefix+code:prefix+crypto.randomUUID(),{secure:true,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}]}})}catch{return fail('WebRTC is unavailable. Try Chrome or Firefox.')}
  timer=setTimeout(()=>{if(peer===p)fail('Connection timed out. Try another network or use local play.')},20000)
  p.on('error',e=>{if(peer!==p||s||host&&links.length)return
  fail(e.type==='peer-unavailable'?'Room not found. Check the code with your host.':'Could not reach the room service. Check your connection and try again.')})
  p.on('connection',c=>{if(peer===p&&host)attach(c,p);else c.close()})
  p.on('open',()=>{
  if(peer!==p)return
- if(host){clearTimeout(timer);roster()}
+ if(host){clearTimeout(timer);roster();localChannel(p)}
+ else if(localChannel(p))setTimeout(()=>{if(p===peer&&!links.length){stopBus?.();stopBus=null;attach(p.connect(prefix+code,{reliable:true,serialization:'json'}),p)}},900)
  else attach(p.connect(prefix+code,{reliable:true,serialization:'json'}),p)
  })
 }
