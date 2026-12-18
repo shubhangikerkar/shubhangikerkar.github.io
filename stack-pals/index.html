@@ -1,0 +1,229 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Stack Pals</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation}body{margin:0;background:#fffaf3;color:#252233;font:700 16px monospace;display:grid;place-items:center;min-height:100dvh}
+main{position:relative;width:min(100vw,185dvh,1400px);aspect-ratio:1000/540;background:white;border:3px solid #ff935c;border-radius:1.4cqw;overflow:hidden;container-type:inline-size;user-select:none}
+canvas{width:100%;height:100%;position:absolute}
+section{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqw;font-size:1.55cqw;text-align:center}
+button,input,select{background:white;border:solid .25cqw #262334;border-radius:.65cqw;font:inherit;color:inherit;padding:.8cqw 1.3cqw;cursor:pointer;box-shadow:0 .32cqw #262334}
+button:active{transform:translateY(.3cqw);box-shadow:none}
+button:hover{background:#ffebcf}button:disabled{opacity:.5}
+.primary{background:#ff995e}.wide{width:24cqw;font-size:2cqw}
+small{color:#716d81;font-size:1.45cqw}
+h2,p{margin:0;max-width:65cqw;line-height:1.5}
+[hidden]{display:none!important}
+#bar{position:absolute;right:1.3cqw;top:1.3cqw;font-size:1.4cqw}
+#talk{position:absolute;top:7cqw;right:1cqw;background:white;padding:1cqw;border:2px solid;border-radius:1cqw;font-size:1.6cqw}
+#log{max-width:34cqw;overflow-wrap:anywhere;line-height:1.6}
+#touch{position:absolute;bottom:1cqw;left:1cqw;right:1cqw;display:flex;gap:1.5cqw}
+#touch button{font-size:3.5cqw;opacity:.8;width:8cqw;height:7cqw;touch-action:none}#touch button:last-child{margin-left:auto}
+@media(orientation:portrait){body:after{content:"Rotate your phone for larger controls";position:absolute;bottom:12%;font-size:12px}}
+</style>
+<main><canvas width=1000 height=540></canvas><section></section>
+<div id=bar></div><div id=touch hidden><button>◀</button><button>▶</button><button>▲</button></div>
+<form id=talk hidden><div id=log></div><input maxlength=100 placeholder="Room message" id=msg><button>Send</button></form></main>
+<script>
+const worlds=['First lift','Island hop','Switchback','Drift','Thin ice','Cross current','Spring steps','Pulse','Quick feet','Orbit','Light gates','Last relay']
+const hints=['Stack up under the key. Jump onto a teammate to climb.','Cross the islands and stack for the key.','Light every pad, then grab the key.','Ride the sliding platforms together.','Cracked tiles fall. They come back shortly.','Light both pads and ride the lift.','Gold springs give a higher jump.','Cross when the red beams turn off.','Beat the clock. Stack early!','Ride the lifts and light both pads.','Wait for the beams to fade before crossing.','Light the pads, dodge the beams and beat the clock.']
+function build(level,n){
+ let w=(level-1)>>2,v=(level-1)%4
+ let s={level,n,w,t:0,blocks:[],pads:[],beams:[],players:[],got:false,end:'',delay:0,limit:w===8||w===11?60-5*v:0}
+ let b=(x,y,a,kind='',amp=0,speed=.024)=>{let p={x,y,a,kind,amp,speed,x0:x,y0:y,fall:0};s.blocks.push(p);return p}
+ let pad=(x,y)=>s.pads.push({x,y,on:false})
+ let y=430
+ b(0,y,245,'floor');b(755,y,245,'floor')
+ for(let i=0;i<n;i++)s.players.push({x:56+46*i,y,v:0,base:0,j:false,face:1,out:false})
+ let h=[380,360,400,345][v],k=[500,480,540,510][v]
+ if(w===0&&v===0){b(245,430,185,'floor');b(570,430,185,'floor');k=320;h=430;pad(676,430);b(430,430,140,'bridge')}
+ else{
+ let left=[287,255,311,272][v],right=[644,672,620,651][v]
+ let kind=['','','','slide','crack','lift','spring','', 'crack','lift','slide','lift'][w]
+ let a=b(left,[405,350,390,360][v],96,kind,kind==='slide'?34:45)
+ let c=b(right,[400,380,338,390][v],96,kind,kind==='slide'?-34:-45)
+ if(kind==='lift'){a.y0=c.y0=385;a.amp=35;c.amp=-35}
+ let mid=b(k-82,h,164,w===5||w===9||w===11?'lift':'',32,.018)
+ if(w===0){a.a=115;c.a=120}
+ if([2,5,9,10,11].includes(w)){pad(207,430);pad(798,430)}
+ if(w===2)pad(k+45,h)
+ if([7,10,11].includes(w))for(let x of [265,743])s.beams.push({x,on:false})
+ if(w===6){h-=65;mid.y=mid.y0=h}
+ if(v===1){b(140,345,87);b(30,267,90);pad(73,267)}
+ if(v===2){b(788,356,80);b(894,278,106);pad(948,278)}
+ if(v===3){b(98,353,94);b(0,275,84);pad(44,275);b(850,346,99);pad(900,346)}
+ if(w===11){b(27,340,110);b(850,340,112);s.pads[0]={x:80,y:340,on:false};s.pads[1]={x:913,y:340,on:false}}
+ s.mid=s.blocks.indexOf(mid)
+ }
+ s.key={x:k,y:h-172-36*(n-2)}
+ return s
+}
+function tick(s,input){
+ if(s.end){if(s.end==='done'||--s.delay>0)return
+ Object.assign(s,build(s.level+(s.end==='clear'?1:0),s.n));return}
+ s.t++
+ const die=()=>{s.end='retry';s.delay=90}
+ if(s.limit&&s.t>=s.limit*60)return die()
+ let ps=s.players,bs=s.blocks
+ bs.forEach((b,i)=>{
+ let x=b.x,y=b.y,d=Math.sin(s.t*b.speed)*b.amp
+ if(b.kind==='slide')b.x=b.x0+d
+ if(b.kind==='lift')b.y=b.y0+d
+ if(b.kind==='crack'&&b.fall)b.fall--
+ if(b.kind==='bridge')b.off=!s.pads[0].on
+ else b.off=b.fall>0&&b.fall<=115
+ b.dx=b.x-x;b.dy=b.y-y
+ })
+ if(s.mid)s.key.y=bs[s.mid].y-172-36*(s.n-2)
+ s.beams.forEach((l,i)=>{l.phase=(s.t+90*i)%180;l.on=l.phase<68})
+ ps.forEach(p=>{p.ox=p.x;p.oy=p.y})
+ for(let p of [...ps].sort((a,b)=>b.y-a.y)){
+ let i=ps.indexOf(p),u=input[i]||0
+ if(p.out)continue
+ let r=p.base>=100?ps[p.base-100]:null,b=bs[p.base]
+ if(r?.out||b?.off){p.base=-1;r=b=null}
+ let dir=(u>>1&1)-(u&1)
+ if(dir)p.face=dir
+ p.run=dir
+ p.x=Math.min(983,Math.max(17,p.x+dir*4+(r?r.x-r.ox:b?.dx||0)))
+ if((u&4)&&!p.j)p.buffer=7
+ p.j=!!(u&4)
+ if(p.base>=0)p.grace=5
+ if(p.buffer>0&&p.grace>0){p.v=-10.8;p.buffer=p.grace=0;r=b=null}
+ if(p.buffer>0)p.buffer--
+ if(p.grace>0)p.grace--
+ p.v+=.5;p.y+=p.v+(r?r.y-r.oy:b?.dy||0);p.base=-1
+ function land(idx,y,old,ok){
+ if(ok&&p.oy<=old+.01&&p.y>=y&&p.v>=0){p.y=y;p.base=idx;p.v=0}
+ }
+ bs.forEach((q,j)=>land(j,q.y,q.y-q.dy,!q.off&&p.x>q.x-11&&p.x<q.x+q.a+11))
+ ps.forEach((q,j)=>{if(q!==p&&!q.out&&q.oy>p.oy)land(100+j,q.y-36,q.oy-36,Math.abs(p.x-q.x)<29)})
+ let floor=bs[p.base]
+ if(floor?.kind==='crack'&&!floor.fall)floor.fall=181
+ if(floor?.kind==='spring'){p.v=-15;p.base=-1;p.grace=0}
+ if(p.y>475||s.beams.some(l=>l.on&&Math.abs(p.x-l.x)<15&&p.y>240))return die()
+ s.pads.forEach(a=>{if(Math.abs(p.x-a.x)<31&&Math.abs(p.y-a.y)<6)a.on=true})
+ if(Math.abs(p.x-s.key.x)<26&&Math.abs(p.y-19-s.key.y)<31)s.got=true
+ s.open=s.got&&s.pads.every(a=>a.on)
+ if(s.open&&p.x>=915&&p.y>=390)p.out=true
+ }
+ if(ps.every(p=>p.out)){s.end=s.level===48?'done':'clear';s.delay=75}
+}
+if(typeof module!=='undefined')module.exports={tick,build}
+
+const $=s=>document.querySelector(s),menu=$('section'),bar=$('#bar'),touch=$('#touch'),talk=$('#talk'),msg=$('#msg'),ctx=$('canvas').getContext('2d')
+let s=null,me=0,token='',code='',held=[0,0,0,0],muted=false,ac,level=1,n=2,online=false,room,queue=[],bubbles={},busy=false
+const colors=['#86c5ff','#ff98a7','#90edaa','#cf9afb'],dark=['#3869a1','#ac445c','#398056','#78409f'],ink='#292434'
+const box=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b))}
+function label(t,x,y,z=16,c=ink,align='center'){ctx.fillStyle=c;ctx.textAlign=align;ctx.font='bold '+z+'px monospace';ctx.fillText(t,x,y)}
+function pal(x,y,i,step=0,face=1){
+ ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(face,1)
+ let a=colors[i],d=dark[i]
+ for(let [X,Y,W,H] of [[-8,-14,16,11],[-8,-6,6,6],[2,-6,6,step?3:6],[-16,-33,8,9],[8,-33,8,9],[-16,-29,32,20]]){box(X,Y,W,H,d);box(X+2,Y+2,W-4,H-4,a)}
+ box(-14,-28,28,16,a);box(-6,-14,12,8,a);box(-12,-27,5,3,'#ffffffaa')
+ for(let k of [-6,7])box(k,-22,6,6,ink)
+ ctx.restore()
+}
+function ground(x,y,a,h){
+ box(x,y,a,h,'#f6744d');box(x,y,a,h-4,'#ff995e');box(x,y,a,5,'#ffc083')
+ for(let i=12;i<a-5;i+=27)for(let j=12;j<h-7;j+=19)box(x+i+(j%6),y+j,4,3,'#f68952')
+}
+const font={S:'1111110000111110000111111',T:'1111100100001000010000100',A:'0111010001111111000110001',C:'1111110000100001000011111',K:'1000110010111001001010001',P:'1111010001111101000010000',L:'1000010000100001000011111'}
+function title(){
+ let x=152
+ for(let i=0;i<10;i++){let ch='STACK PALS'[i];if(ch===' '){x+=42;continue}
+ let pixels=[...font[ch]]
+ for(let j of [6,0])pixels.forEach((v,k)=>{if(v==='1')box(x+k%5*12-j,72+Math.floor(k/5)*12-j,12+2*j,12+3*j,j?ink:[colors[3],colors[2],colors[0],colors[1],'#ffdf72'][i%5])})
+ x+=74}
+}
+function draw(time){
+ requestAnimationFrame(draw)
+ ctx.clearRect(0,0,1000,540)
+ if(!s){
+ ground(0,499,1000,50)
+ for(let i=0;i<4;i++)pal([85,86,866,923][i],499-(i===1?36:i>1?Math.abs(Math.sin(time/400+i))*60:0),i,0,i>1?-1:1)
+ if(menu.dataset.home==='yes')title()
+ return}
+ let {w,players:ps}=s
+ label((w+1)+'-'+((s.level-1)%4+1)+'  '+worlds[w].toUpperCase(),21,33,19,ink,'left')
+ label(s.limit?Math.ceil(s.limit-s.t/60)+'s':'',500,34,21,'#cc5534')
+ label(online?'Room '+code+'  ·  P'+(me+1):'P'+(me+1)+'  ·  Tab to switch',21,58,14,dark[me],'left')
+ for(let i=246;i<754;i+=22)for(let j=0;j<10;j++)box(i+10-j,466+j*2,j*2+1,2,'#ef505a')
+ ground(0,486,1000,60)
+ for(let b of s.blocks){
+ if(b.off)continue
+ let {x,y,a,kind}=b
+ if(kind==='slide'||kind==='lift')label(kind==='lift'?'↕':'↔',x+a/2,y+40,19)
+ ground(x,y,a,kind==='floor'?60:20)
+ if(kind==='crack'){for(let i=15;i<a;i+=30)label('ϟ',x+i,y+16,16,b.fall?'red':'#ba5432')}
+ if(kind==='spring')box(x,y,a,7,'#ffcd19')
+ }
+ for(let a of s.pads){box(a.x-21,a.y-5,42,5,ink);box(a.x-16,a.y-(a.on?7:13),32,a.on?4:10,a.on?'#36bd82':'#ff4959')}
+ for(let l of s.beams){box(l.x-10,228,20,12,ink);box(l.x-3,240,6,230,l.on?'#ff394f':l.phase>145?'#ff914a88':'#ffdede')}
+ box(912,374,56,56,ink);box(919,367,42,10,ink);box(918,382,44,48,s.open?'#96f0b0':'#504b62');label(s.open?'➜':'•',940,411,24,'white')
+ if(!s.got){let x=s.key.x,y=s.key.y+3*Math.sin(time/200)
+ for(let m of [3,0]){let c=m?'#996214':'#ffda42';box(x-3-m,y-m,7+2*m,20+2*m,c);box(x,y+10-m,11+m,5+2*m,c);box(x-10-m,y-15-m,21+2*m,19+2*m,c)}
+ box(x-4,y-10,9,9,'white')}
+ ps.forEach((p,i)=>{if(p.out)return;pal(p.x,p.y,i,p.run&&Math.floor(time/110)%2,p.face)
+ if(i===me&&!ps.some(q=>Math.abs(q.x-p.x)<30&&q.y<p.y&&q.y>p.y-60))label('▼',p.x,p.y-40,14,dark[i])})
+ ps.forEach((p,i)=>{let m=bubbles[i];if(m&&m.until>Date.now()){let x=Math.max(125,Math.min(875,p.x));box(x-119,p.y-88,238,29,ink);label(m.text.slice(0,26),x,p.y-68,14,'white')}})
+ label(s.open?'Everyone to the exit!':s.got?'Light the remaining pads':hints[w],500,519,15)
+ if(s.end){box(300,195,400,99,'#ffffffee');label(({retry:'Try again!',clear:'Level clear!',done:'All 48 cleared!'})[s.end],500,257,32)}
+}
+function beep(f){if(muted||!ac)return;let o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.035;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.13);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.14)}
+document.addEventListener('pointerdown',()=>{if(!ac&&window.AudioContext)ac=new AudioContext()})
+const button=(t,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+t+'</button>'
+function showPanel(html){menu.hidden=false;menu.dataset.home='';menu.innerHTML=html;bar.innerHTML=button('← Back','home()')}
+function home(){
+ if(token)request({op:'leave',token,code}).catch(()=>{})
+ token='';code='';online=false;room=null;me=0;s=null;held.fill(0);queue=[];bubbles={};talk.hidden=touch.hidden=true;$('#log').replaceChildren()
+ showPanel('<div style="height:12cqw"></div>'+button('LOCAL PLAY','setup(false)','primary wide')+button('How to play','help()')+'<small>2–4 PLAYERS ON ONE DEVICE &nbsp; / &nbsp; 48 LEVELS</small>')
+ menu.dataset.home='yes';bar.innerHTML=button(muted?'Sound off':'Sound on','muted=!muted;home()')
+}
+function help(){showPanel('<h2>How to play</h2><p>Stack on a teammate to reach the key. Light every red pad, then bring everyone to the door. One fall restarts the level for everyone.</p><p>Move and jump with ← → ↑ or Space. Tab switches your active pal in local play. Tap a pal on mobile to select it.</p><p>Shared keyboard · P1 A D W · P2 J L I<br>P3 F H T · P4 4 6 8</p><small>R restarts the level</small>')}
+function setup(net){
+ if(net&&location.protocol==='file:')return serverHelp()
+ showPanel('<h2>'+(net?'Create room':'Local play')+'</h2>'+(!net?'<label>Players <select onchange="n=+this.value">'+[2,3,4].map(i=>'<option '+(i===n?'selected':'')+'>'+i+'</option>').join('')+'</select></label>':'')+'<select aria-label="Level" onchange="level=+this.value">'+Array.from({length:48},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===level?'selected':'')+'>'+(i+1)+' · '+worlds[i>>2]+' '+(i%4+1)+'</option>').join('')+'</select>'+button(net?'Create':'Start',net?'connect(1)':'startLocal()','primary wide')+'<small id=error></small>')}
+function serverHelp(){showPanel('<h2>Room server required</h2><p>Run server.js from the Stack Pals folder and open its address in your browser. Friends use the same address.</p>'+button('Play locally','setup(false)','primary'))}
+function joinPage(){if(location.protocol==='file:')return serverHelp();showPanel('<h2>Join room</h2><input id=pin inputmode=numeric maxlength=6 placeholder="Six-digit code">'+button('Join','connect(0)','primary wide')+'<small id=error></small>')}
+function playUI(){menu.hidden=true;touch.hidden=!matchMedia('(pointer: coarse)').matches&&navigator.maxTouchPoints===0
+ bar.innerHTML=(online?button('Chat','chat()'):button('Retry','startLocal()'))+' '+button('Menu','home()')}
+function startLocal(){s=build(level,n);playUI()}
+function chat(){if(!online)return;talk.hidden=!talk.hidden;held.fill(0);if(!talk.hidden)msg.focus();else msg.blur()}
+talk.onsubmit=e=>{e.preventDefault();if(msg.value.trim())queue.push({text:msg.value.trim()});msg.value='';chat()}
+function action(i,bit,on){if(on){held[i]|=bit;if(bit===4){beep(410);if(online)queue.push({jump:true});else if(s?.players[i])s.players[i].buffer=7}}else held[i]&=~bit}
+function keys(e,on){
+ if(!s)return
+ if(!talk.hidden){if(e.key==='Escape')chat();return}
+ if(on&&e.repeat)return
+ if(on&&e.key==='Enter'&&online){e.preventDefault();return chat()}
+ if(on&&e.key==='Tab'&&!online){e.preventDefault();held.fill(0);me=(me+1)%n;return}
+ if(on&&e.code==='KeyR'&&!online)return startLocal()
+ let k=['ArrowLeft','ArrowRight','ArrowUp','Space'].indexOf(e.code)
+ if(k>=0){e.preventDefault();action(me,[1,2,4,4][k],on);return}
+ let a=['KeyA','KeyD','KeyW','KeyJ','KeyL','KeyI','KeyF','KeyH','KeyT','Digit4','Digit6','Digit8'].indexOf(e.code)
+ if(a>=0)action(online?me:Math.floor(a/3),1<<(a%3),on)
+}
+onkeydown=e=>keys(e,true);onkeyup=e=>keys(e,false);onblur=()=>held.fill(0)
+;[...touch.children].forEach((b,i)=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);action(me,1<<i,true)};b.onlostpointercapture=()=>action(me,1<<i,false)})
+$('canvas').onpointerdown=e=>{if(!s||online)return;let r=e.target.getBoundingClientRect();let j=s.players.findIndex(p=>!p.out&&Math.abs(p.x-e.offsetX*1000/r.width)<30&&Math.abs(p.y-18-e.offsetY*540/r.height)<20);if(j>=0){me=j;held.fill(0)}}
+let prev='',last=0
+setInterval(()=>{if(!s)return;if(!online)tick(s,held);level=s.level
+ let key=s.end|| (s.got?'got':'');if(key!==prev&&key)beep(key==='retry'?120:810);prev=key
+ if(!online&&s.players[me].out&&s.players.some(p=>!p.out))me=s.players.findIndex(p=>!p.out)
+},1000/60)
+async function request(data){
+ let res=await fetch('./room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(4500)})
+ let r=await res.json();if(r.error)throw Error(r.error);return r}
+async function connect(create){
+ try{let r=await request({op:create?'create':'join',code:$('#pin')?.value,level})
+ code=r.code;token=r.token;online=true;last=0;room=null;showPanel('Connecting…');bar.innerHTML=button('Leave','home()')
+ }catch(e){if($('#error'))$('#error').textContent=e.message}}
+setInterval(async()=>{
+ if(!token||busy)return;busy=true;let id=token
+ try{let r=await request({op:'poll',token,code,input:held[me],...queue.shift()})
+ if(id!==token)return;me=r.me
+ if(!r.s&&room!==r.n){room=r.n;menu.innerHTML='<h2>Room '+code+'</h2><p>'+r.n+' / 4 connected · You are P'+(me+1)+'</p>'+(me===0&&r.n>1?button('Start','queue.push({start:true})','primary'):'Waiting for '+(me?'host':'friends')+'…')}
+ if(r.s){if(!s)playUI();s=r.s}
+ for(let m of r.messages)if(m.id>last){last=m.id;bubbles[m.i]={text:m.text,until:Date.now()+4000};let el=document.createElement('div');el.textContent='P'+(m.i+1)+' · '+m.text;el.style.color=dark[m.i];$('#log').append(el);if($('#log').children.length>5)$('#log').firstChild.remove()}
+ }catch(e){if(id===token){home();showPanel('<h2>Room disconnected</h2><small>Return to the menu to reconnect.</small>')}}finally{busy=false}
+},33)
+home();requestAnimationFrame(draw)
+</script></html>
