@@ -17,6 +17,14 @@ h2,p{margin:0;max-width:65cqw;line-height:1.5}
 #touch{position:absolute;bottom:1cqw;left:1cqw;right:1cqw;display:flex;gap:1.5cqw}
 #touch button{font-size:3.5cqw;opacity:.8;width:8cqw;height:7cqw;touch-action:none}#touch button:last-child{margin-left:auto}
 @media(orientation:portrait){body:after{content:"Rotate your phone for larger controls";position:absolute;bottom:12%;font-size:12px}}
+
+.stages,.chapter{display:flex;align-items:center;gap:1.4cqw}
+.chapter strong{width:19cqw;font-size:2.2cqw}
+.stages button{width:21cqw;padding:.8cqw .7cqw 1.2cqw;line-height:1.6}
+.stages canvas{position:static;width:100%;height:auto;background:white;border-radius:.4cqw}
+.stages .selected{background:#ffd4af;transform:translateY(-.45cqw);box-shadow:0 .75cqw #282334}
+#touch button{width:9cqw}
+#log{font-size:1.45cqw}
 </style>
 <main><canvas width=1000 height=540></canvas><section></section>
 <div id=bar></div><div id=touch hidden><button>◀</button><button>▶</button><button>▲</button></div>
@@ -55,43 +63,77 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //# sourceMappingURL=peerjs.min.js.map
 
 </script>
-<script>
-const worlds=['First lift','Island hop','Switchback','Drift','Thin ice','Cross current','Spring steps','Pulse','Quick feet','Orbit','Light gates','Last relay']
-const hints=['Stack up under the key. Jump onto a teammate to climb.','Cross the islands and stack for the key.','Light every pad, then grab the key.','Ride the sliding platforms together.','Cracked tiles fall. They come back shortly.','Light both pads and ride the lift.','Gold springs give a higher jump.','Cross when the red beams turn off.','Beat the clock. Stack early!','Ride the lifts and light both pads.','Wait for the beams to fade before crossing.','Light the pads, dodge the beams and beat the clock.']
+<script>const maps=`First Lift|
+Two Steps|310,383 486,370K 661,410
+Look Back|112,335P 315,420K 480,340 650,314
+High Road|265,345 412,264P 570,350K 735,405
+Skipping Stones|310,415N 440,375N 578,410K 720,365N
+The Valley|220,342P 367,377K 526,440N 658,397N 820,320P
+Split Landing|297,352 423,286 570,217P 503,440K 684,381
+Crown Walk|141,348 256,269P 328,430N 476,380K 653,390N 793,328 912,251P
+Power Line|172,350P 345,414B 520,360K 700,382P
+Return Ticket|305,410P 475,373B 642,345K 817,340 926,255P
+Switch Tower|204,343 100,258 238,174P 332,395K 504,417B 690,359P
+Circuit Break|313,390 405,295P 274,211P 490,441B 642,375K 799,339 929,258P
+Glide|324,406H 510,385K 678,411H
+Updraft|300,380V 461,355K 644,357V 776,300P
+Ferry Ride|275,397H 468,415H 646,383K 856,340P
+Passing Lanes|190,334P 346,421V 500,363K 631,281H 746,205P 690,427H
+Fault Line|313,403C 466,355K 620,407C 758,352C
+Thin Shelf|268,354C 401,286C 552,228P 530,429K 697,375C
+Aftershock|171,348C 55,269P 310,420K 484,373C 618,322C 783,260P
+Breakaway|288,404C 421,358C 530,275P 392,202C 235,171P 604,434K 744,380C
+Bascule|166,334P 330,401B 498,389L 676,408V
+Counterweight|286,412V 426,356K 600,393H 735,312P 867,226P
+Cross Current|120,344 243,265P 310,425B 498,380L 684,419H 860,344P
+Sky Dock|233,362V 361,305P 504,380L 634,303V 766,237P 685,433B
+Launch Pad|315,430S 483,340K 657,416S 820,233P
+Catapult|240,410S 372,240P 510,394K 686,399S 560,214P
+Long Jump|288,410S 495,278P 683,390K 866,411S 942,215P
+Pinball|165,423S 300,232P 395,398K 550,423S 680,239P 754,428B
+Red Light|313,407 493,366K 656,395|389
+Alternator|316,420K 480,384V 648,362P 830,347P|252,561
+Blind Spot|276,357C 414,288P 546,385K 713,403H|336,626
+Night Shift|177,338P 339,401B 490,384K 641,339C 805,274P|267,579,746
+Rush Hour|278,363P 440,417K 593,350H 745,305P||38
+Time Bank|86,351 208,272P 324,423H 498,371K 668,395C 877,331P||42
+Last Train|292,411C 406,334V 523,262P 645,384K 796,347 925,271P|570|40
+Overtime|167,342P 307,424B 490,382L 657,424S 798,230P 930,325P|394|45
+Headwind|315,385R 476,367K 655,373F 854,337P
+Escalator|190,349F 343,292F 479,226P 320,438R 508,390K 686,420R
+Turbine|269,411R 412,369L 563,394F 698,315V 846,257P|500
+Slipstream|110,341P 298,416H 461,355K 578,272R 730,204P 648,427C 889,339P|371
+Lockstep|308,398P 465,385B 634,359K 758,284 904,205P|393,722
+Spark Gap|199,410S 305,231P 370,415H 524,375L 696,397V 852,353P|450,770
+Live Wire|123,340P 303,386C 432,312P 568,394K 725,383R 827,300C 939,235P|365,653|52
+Blackout|245,379V 386,337P 282,257C 120,218P 504,427K 670,373H 820,330P|313,589,756|55
+Suspension|135,343 250,266P 305,420B 500,386L 695,424H 792,349 922,274P|401,612|52
+Pendulum|221,365P 334,413S 472,219P 505,400K 626,310V 753,235C 895,187P|300,565,805|55
+Final Ascent|136,337C 271,269P 309,429R 464,376K 583,288F 743,210P 640,432V 868,347P|392,699|52
+Home Stretch|188,417S 291,229P 390,417B 526,376L 694,393C 814,320R 940,254P 810,170P|343,615,748|54`.split('\n').map(line=>line.split('|'))
+const worlds=maps.map(m=>m[0])
+const hints=['Stack under the key. Jump onto a teammate to climb.','Light the pads on the islands.','The first red pad builds a bridge.','Ride the moving platforms.','Cracked tiles return after two seconds.','Time your jump with the lift.','Yellow springs launch you higher.','Cross when the beams fade.','Beat the clock. Remember every pad.','Arrows carry you sideways.','Avoid the beams. Collect the key.','Time your moves together.']
 function build(level,n){
- let w=(level-1)>>2,v=(level-1)%4
- let s={level,n,w,t:0,blocks:[],pads:[],beams:[],players:[],got:false,end:'',delay:0,limit:w===8||w===11?60-5*v:0}
- let b=(x,y,a,kind='',amp=0,speed=.024)=>{let p={x,y,a,kind,amp,speed,x0:x,y0:y,fall:0};s.blocks.push(p);return p}
- let pad=(x,y)=>s.pads.push({x,y,on:false})
- let y=430
- b(0,y,245,'floor');b(755,y,245,'floor')
- for(let i=0;i<n;i++)s.players.push({x:56+46*i,y,v:0,base:0,j:false,face:1,out:false})
- let h=[380,360,400,345][v],k=[500,480,540,510][v]
- if(w===0&&v===0){b(245,430,185,'floor');b(570,430,185,'floor');k=320;h=430;pad(676,430);b(430,430,140,'bridge')}
- else{
- let left=[287,255,311,272][v],right=[644,672,620,651][v]
- let kind=['','','','slide','crack','lift','spring','', 'crack','lift','slide','lift'][w]
- let a=b(left,[405,350,390,360][v],96,kind,kind==='slide'?34:45)
- let c=b(right,[400,380,338,390][v],96,kind,kind==='slide'?-34:-45)
- if(kind==='lift'){a.y0=c.y0=385;a.amp=35;c.amp=-35}
- let mid=b(k-82,h,164,w===5||w===9||w===11?'lift':'',32,.018)
- if(w===0){a.a=115;c.a=120}
- if([2,5,9,10,11].includes(w)){pad(207,430);pad(798,430)}
- if(w===2)pad(k+45,h)
- if([7,10,11].includes(w))for(let x of [265,743])s.beams.push({x,on:false})
- if(w===6){h-=65;mid.y=mid.y0=h}
- if(v===1){b(140,345,87);b(30,267,90);pad(73,267)}
- if(v===2){b(788,356,80);b(894,278,106);pad(948,278)}
- if(v===3){b(98,353,94);b(0,275,84);pad(44,275);b(850,346,99);pad(900,346)}
- if(w===11){b(27,340,110);b(850,340,112);s.pads[0]={x:80,y:340,on:false};s.pads[1]={x:913,y:340,on:false}}
- s.mid=s.blocks.indexOf(mid)
+ const [name,path,lasers,seconds]=maps[level-1]
+ let s={level,n,w:(level-1)>>2,t:0,blocks:[],pads:[],beams:lasers?lasers.split(',').map(x=>({x:+x,on:false})):[],players:[],got:false,open:false,end:'',delay:0,limit:seconds?+seconds+5*(n-1):0}
+ function block(x,y,a,kind='',amp=0){
+ s.blocks.push({x,y,a,kind,amp,speed:.022,x0:x,y0:y,fall:0})}
+ for(let i=0;i<n;i++)s.players.push({x:56+46*i,y:430,v:0,base:0,j:false,face:1,out:false})
+ block(0,430,level===1?430:245,'floor');block(level===1?570:755,430,level===1?430:245,'floor')
+ if(!path){s.pads.push({x:676,y:430,on:false});block(430,430,140,'bridge');s.key={x:320,y:430-height(n)}}
+ else for(let [j,str] of path.split(' ').entries()){
+ const [x,y]=str.split(',').map(t=>parseInt(t)),tag=str.slice(-1)
+ let key=tag==='K'||tag==='L',a=key?146:tag==='N'?62:tag==='P'?94:106
+ if(key){s.mid=s.blocks.length;s.key={x,y:y-height(n)}}
+ if(tag==='P')s.pads.push({x,y,on:false})
+ block(Math.max(0,Math.min(1000-a,x-a/2)),y,a,({R:'right',F:'left',H:'slide',V:'lift',L:'lift',S:'spring',C:'crack',B:'bridge'})[tag],(j%2?-1:1)*(tag==='H'?37:28))
  }
- s.key={x:k,y:h-(n===1?186:172+36*(n-2))}
  return s
 }
+function height(n){return n===1?186:172+36*(n-2)}
 function tick(s,input){
  if(s.end){if(s.end==='done'||--s.delay>0)return
- Object.assign(s,build(s.level+(s.end==='clear'?1:0),s.n));return}
+ s.mid=null;Object.assign(s,build(s.level+(s.end==='clear'?1:0),s.n));return}
  s.t++
  const die=()=>{s.end='retry';s.delay=90}
  if(s.limit&&s.t>=s.limit*60)return die()
@@ -105,7 +147,7 @@ function tick(s,input){
  else b.off=b.fall>0&&b.fall<=115
  b.dx=b.x-x;b.dy=b.y-y
  })
- if(s.mid)s.key.y=bs[s.mid].y-(s.n===1?186:172+36*(s.n-2))
+ if(s.mid)s.key.y=bs[s.mid].y-height(s.n)
  s.beams.forEach((l,i)=>{l.phase=(s.t+90*i)%180;l.on=l.phase<68})
  ps.forEach(p=>{p.ox=p.x;p.oy=p.y})
  for(let p of [...ps].sort((a,b)=>b.y-a.y)){
@@ -116,7 +158,7 @@ function tick(s,input){
  let dir=(u>>1&1)-(u&1)
  if(dir)p.face=dir
  p.run=dir
- p.x=Math.min(983,Math.max(17,p.x+dir*4+(r?r.x-r.ox:b?.dx||0)))
+ p.x=Math.min(983,Math.max(17,p.x+dir*4+(b?.kind==='right'?1.5:b?.kind==='left'?-1.5:0)+(r?r.x-r.ox:b?.dx||0)))
  if((u&4)&&!p.j)p.buffer=7
  p.j=!!(u&4)
  if(p.base>=0){p.grace=5;p.boost=true}
@@ -137,7 +179,7 @@ function tick(s,input){
  s.pads.forEach(a=>{if(Math.abs(p.x-a.x)<31&&Math.abs(p.y-a.y)<6)a.on=true})
  if(Math.abs(p.x-s.key.x)<26&&Math.abs(p.y-19-s.key.y)<31)s.got=true
  s.open=s.got&&s.pads.every(a=>a.on)
- if(s.open&&p.x>=915&&p.y>=390)p.out=true
+ if(s.open&&p.x>=915&&p.y>=390&&p.y<=432)p.out=true
  }
  if(ps.every(p=>p.out)){s.end=s.level===48?'done':'clear';s.delay=75}
 }
@@ -170,6 +212,8 @@ function title(){
 }
 function draw(time){
  requestAnimationFrame(draw)
+ if(time-(draw.last||-100)<(s?14:31))return
+ draw.last=time
  ctx.clearRect(0,0,1000,540)
  if(!s){
  ground(0,499,1000,50)
@@ -177,17 +221,22 @@ function draw(time){
  if(menu.dataset.home==='yes')title()
  return}
  let {w,players:ps}=s
- label((w+1)+'-'+((s.level-1)%4+1)+'  '+worlds[w].toUpperCase(),21,33,19,ink,'left')
+ if(online&&!host){
+ let f=Math.min(1,Math.max(0,(performance.now()-received)/40))
+ for(let p of ps)if(p.tx!=null){p.x=p.fromX+(p.tx-p.fromX)*f;p.y=p.fromY+(p.ty-p.fromY)*f}
+ }
+ label('L'+s.level+'  '+worlds[s.level-1].toUpperCase(),21,33,19,ink,'left')
  label(s.limit?Math.ceil(s.limit-s.t/60)+'s':'',500,34,21,'#cc5534')
  label(online?'Room '+code+'  ·  P'+(me+1):s.n===1?'Solo · Double jump':'P'+(me+1)+'  ·  Tab to switch',21,58,14,dark[me],'left')
- for(let i=246;i<754;i+=22)for(let j=0;j<10;j++)box(i+10-j,466+j*2,j*2+1,2,'#ef505a')
+ ctx.fillStyle='#ef505a';ctx.beginPath()
+ for(let i=246;i<754;i+=22){ctx.moveTo(i,486);ctx.lineTo(i+11,466);ctx.lineTo(i+22,486)}ctx.fill()
  ground(0,486,1000,60)
  for(let b of s.blocks){
- if(b.off)continue
+ if(b.off){ctx.setLineDash([6,6]);ctx.strokeStyle='#efab85';ctx.strokeRect(b.x,b.y,b.a,18);ctx.setLineDash([]);continue}
  let {x,y,a,kind}=b
  if(kind==='slide'||kind==='lift')label(kind==='lift'?'↕':'↔',x+a/2,y+40,19)
  ground(x,y,a,kind==='floor'?60:20)
- if(kind==='crack'){for(let i=15;i<a;i+=30)label('ϟ',x+i,y+16,16,b.fall?'red':'#ba5432')}
+ if(kind==='right'||kind==='left')label(kind==='right'?'› › ›':'‹ ‹ ‹',x+a/2,y+16,20);if(kind==='crack'){for(let i=15;i<a;i+=30)label('ϟ',x+i,y+16,16,b.fall?'red':'#ba5432')}
  if(kind==='spring')box(x,y,a,7,'#ffcd19')
  }
  for(let a of s.pads){box(a.x-21,a.y-5,42,5,ink);box(a.x-16,a.y-(a.on?7:13),32,a.on?4:10,a.on?'#36bd82':'#ff4959')}
@@ -199,7 +248,7 @@ function draw(time){
  ps.forEach((p,i)=>{if(p.out)return;pal(p.x,p.y,i,p.run&&Math.floor(time/110)%2,p.face)
  if(i===me&&!ps.some(q=>Math.abs(q.x-p.x)<30&&q.y<p.y&&q.y>p.y-60))label('▼',p.x,p.y-40,14,dark[i])})
  ps.forEach((p,i)=>{let m=bubbles[i];if(m&&m.until>Date.now()){let x=Math.max(125,Math.min(875,p.x));box(x-119,p.y-88,238,29,ink);label(m.text.slice(0,26),x,p.y-68,14,'white')}})
- label(s.open?(s.n===1?'Reach the exit!':'Everyone to the exit!'):s.got?'Light the remaining pads':s.n===1?'Jump again in midair for the key. Light every red pad.':hints[w],500,519,15)
+ label(s.open?(s.n===1?'Reach the exit!':'Everyone to the exit!'):s.got?'Light the remaining pads':s.n===1&&w<2?'Jump again in midair for the key. Light every red pad.':hints[w],500,519,15)
  if(s.end){box(300,195,400,99,'#ffffffee');label(({retry:'Try again!',clear:'Level clear!',done:'All 48 cleared!'})[s.end],500,257,32)}
 }
 function beep(f){if(muted||!ac)return;let o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.035;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.13);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.14)}
@@ -213,16 +262,41 @@ function home(){
  menu.dataset.home='yes';bar.innerHTML=button(muted?'Sound off':'Sound on','muted=!muted;home()')
 }
 function help(){showPanel('<h2>How to play</h2><p>Double jump in solo or stack on a teammate to reach the key. Light every red pad, then bring everyone to the door. One fall restarts the level for everyone.</p><p>Move and jump with ← → ↑ or Space. Tab switches your active pal in local play. Tap a pal on mobile to select it.</p><p>Shared keyboard · P1 A D W · P2 J L I<br>P3 F H T · P4 4 6 8</p><small>R restarts locally · Enter opens room chat</small>')}
+const cleared=new Set()
+try{for(let id of JSON.parse(localStorage.getItem('sp-clears')||'[]'))cleared.add(id)}catch{}
+let mode='solo'
 function setup(net,solo=false){
- n=solo?1:2
- 
- showPanel('<h2>'+(net?'Create room':solo?'Single player':'Local play')+'</h2>'+(!net&&!solo?'<label>Players <select onchange="n=+this.value">'+[2,3,4].map(i=>'<option '+(i===n?'selected':'')+'>'+i+'</option>').join('')+'</select></label>':'')+'<select aria-label="Level" onchange="level=+this.value">'+Array.from({length:48},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===level?'selected':'')+'>'+(i+1)+' · '+worlds[i>>2]+' '+(i%4+1)+'</option>').join('')+'</select>'+button(net?'Create':'Start',net?'connect(1)':'startLocal()','primary wide')+'<small id=error></small>')}
+ mode=net?'host':solo?'solo':'local';n=solo?1:2
+ choose(level)
+}
+function choose(id){
+ level=(id+47)%48+1
+ let w=(level-1)>>2
+ showPanel('<small>'+({solo:'SINGLE PLAYER',host:'CREATE ROOM',local:'LOCAL PLAY'})[mode]+' &nbsp; / &nbsp; '+cleared.size+' OF 48 CLEARED</small>'+
+ '<div class="chapter">'+button('‹','choose('+ (level-4) +')')+'<strong>WORLD '+(w+1)+' / 12</strong>'+button('›','choose('+(level+4)+')')+'</div>'+
+ '<div class="stages">'+Array.from({length:4},(_,i)=>{
+ let j=w*4+i+1
+ return button('<canvas width="300" height="156"></canvas><small>'+(cleared.has(j)?'✓ ':'')+'LEVEL '+j+'</small><br>'+worlds[j-1],'choose('+j+')',level===j?'selected':'')
+ }).join('')+'</div><small>'+hints[w]+'</small><div>'+
+ (mode==='local'?'<label>Players <select onchange="n=+this.value">'+[2,3,4].map(i=>'<option '+(i===n?'selected':'')+'>'+i+'</option>').join('')+'</select></label> &nbsp; ':'')+
+ button(mode==='host'?'Create room':'Start level '+level,mode==='host'?'connect(1)':'startLocal()','primary wide')+'</div>')
+ menu.querySelectorAll('canvas').forEach((c,i)=>{
+ let m=build(4*w+i+1,n),g=c.getContext('2d')
+ g.scale(.3,.3)
+ function rect(x,y,a,b,color){g.fillStyle=color;g.fillRect(x,y,a,b)}
+ for(let b of m.blocks)rect(b.x,b.y,b.a,b.kind==='floor'?78:24,({crack:'#dc714e',bridge:'#ffdcc3',lift:'#fb7792',slide:'#9f86e8',spring:'#ffc52b'})[b.kind]||'#ff995e')
+ m.pads.forEach(p=>rect(p.x-20,p.y-20,40,20,'#dc324d'))
+ m.beams.forEach(b=>rect(b.x,230,9,225,'#ff5760'))
+ rect(913,363,52,67,ink);rect(55,386,39,44,colors[0])
+ rect(m.key.x-20,m.key.y-20,40,40,'#eda10a');rect(m.key.x-6,m.key.y,14,50,'#eda10a')
+ })
+}
 function playUI(){menu.hidden=true;touch.hidden=!matchMedia('(pointer: coarse)').matches&&navigator.maxTouchPoints===0
  bar.innerHTML=(online?button('Chat','chat()'):button('Retry','startLocal()'))+' '+button('Menu','home()')}
-function startLocal(){s=build(level,n);playUI()}
+function startLocal(){me=Math.min(me,n-1);held.fill(0);s=build(level,n);playUI()}
 function chat(){if(!online)return;talk.hidden=!talk.hidden;held.fill(0);if(!talk.hidden)msg.focus();else msg.blur()}
 talk.onsubmit=e=>{e.preventDefault();if(msg.value.trim())queue.push({text:msg.value.trim()});msg.value='';chat()}
-function action(i,bit,on){if(on){held[i]|=bit;if(bit===4){beep(410);if(online)queue.push({jump:true});else if(s?.players[i])s.players[i].buffer=7}}else held[i]&=~bit}
+function action(i,bit,on){if(on){held[i]|=bit;if(bit===4){beep(410);if(online&&!host)queue.push({jump:true});else if(s?.players[i])s.players[i].buffer=7}}else held[i]&=~bit;pushInput()}
 function keys(e,on){
  if(!s)return
  if(!talk.hidden){if(e.key==='Escape')chat();return}
@@ -235,11 +309,12 @@ function keys(e,on){
  let a=['KeyA','KeyD','KeyW','KeyJ','KeyL','KeyI','KeyF','KeyH','KeyT','Digit4','Digit6','Digit8'].indexOf(e.code)
  if(a>=0)action(online?me:Math.floor(a/3),1<<(a%3),on)
 }
-onkeydown=e=>keys(e,true);onkeyup=e=>keys(e,false);onblur=()=>held.fill(0)
+onkeydown=e=>keys(e,true);onkeyup=e=>keys(e,false);onblur=()=>{held.fill(0);pushInput()}
 ;[...touch.children].forEach((b,i)=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);action(me,1<<i,true)};b.onlostpointercapture=()=>action(me,1<<i,false)})
 $('canvas').onpointerdown=e=>{if(!s||online)return;let r=e.target.getBoundingClientRect();let j=s.players.findIndex(p=>!p.out&&Math.abs(p.x-e.offsetX*1000/r.width)<30&&Math.abs(p.y-18-e.offsetY*540/r.height)<20);if(j>=0){me=j;held.fill(0)}}
 let prev='',last=0
 setInterval(()=>{if(!s)return;if(!online||host)tick(s,held);level=s.level
+ if((s.end==='clear'||s.end==='done')&&!cleared.has(level)){cleared.add(level);try{localStorage.setItem('sp-clears',JSON.stringify([...cleared]))}catch{}}
  let key=s.end|| (s.got?'got':'');if(key!==prev&&key)beep(key==='retry'?120:810);prev=key
  if(!online&&s.players[me].out&&s.players.some(p=>!p.out))me=s.players.findIndex(p=>!p.out)
 },1000/60)
@@ -256,10 +331,10 @@ function joinPage(){
  showPanel('<h2>Join room</h2><input id=pin autocomplete=off inputmode=numeric maxlength=6 placeholder="Six-digit code">'+button('Join','connect(0)','primary wide')+'<small id=error></small>')
  $('#pin').onkeydown=e=>{if(e.key==='Enter')connect(0)}
 }
-function send(c,d){if(c.open&&!(c.dataChannel?.bufferedAmount>60000&&d.state))c.send(d)}
+function send(c,d){if(c.open&&!(c.dataChannel?.bufferedAmount>4096&&d.state))c.send(d)}
 function lobby(){
  if(s)return
- showPanel('<h2>ROOM '+code+'</h2><p>'+n+' / 4 connected · You are P'+(me+1)+'</p><small>Level '+level+' · '+worlds[(level-1)>>2]+'</small>'+(host&&n>=2?button('Start','launch()','primary wide'):host?'Waiting for friends…':'Waiting for host…')+'<small>Keep this window open while playing</small>')
+ showPanel('<h2>ROOM '+code+'</h2><p>'+n+' / 4 connected · You are P'+(me+1)+'</p><small>Level '+level+' · '+worlds[level-1]+'</small>'+(host&&n>=2?button('Start','launch()','primary wide'):host?'Waiting for friends…':'Waiting for host…')+'<small>Keep the host tab open during play.</small><button id=copy onclick="invite()">Copy invite link</button>')
  bar.innerHTML=button('Leave','home()')
 }
 function roster(){
@@ -268,7 +343,7 @@ function roster(){
 }
 function launch(){
  if(!host||!links.length||s)return
- s=build(level,n);playUI()
+ held.fill(0);s=build(level,n);playUI()
 }
 function chatLine(i,text){
  if(!Number.isInteger(i)||i<0||i>3||typeof text!=='string')return
@@ -292,22 +367,24 @@ function attach(c,p){
  let i=links.indexOf(c)+1
  if(!s)return
  if(d.text&&Date.now()-(c.lastChat||0)>350){chatLine(i,d.text);c.lastChat=Date.now()}
- if(typeof d.keys==='number'){held[i]=d.keys&7;if(d.jump)s.players[i].buffer=7}
+ if(typeof d.keys==='number'){c.inputTime=Date.now();held[i]=d.keys&7;if(d.jump)s.players[i].buffer=7}
  }else{
  if(d.reject)return fail('This room is full or already playing.')
- if(d.seat&&!s){clearTimeout(timer);me=d.seat;n=d.n;level=d.level;lobby()}
+ if(d.seat&&Number.isInteger(d.n)&&d.n>=2&&d.n<=4&&Number.isInteger(d.level)&&d.level>0&&d.level<=48&&Number.isInteger(d.seat)&&d.seat>0&&d.seat<d.n){s=null;talk.hidden=touch.hidden=true;queue=[];held.fill(0);clearTimeout(timer);me=d.seat;n=d.n;level=d.level;lobby()}
  if(d.text)chatLine(d.i,d.text)
- if(d.state&&me){if(!s)playUI();s=d.state}
+ if(d.state&&me){receive(d.state)}
  }
  })
  const closed=()=>{if(p!==peer||!links.includes(c))return
- if(!host||s)return fail('A player disconnected. Create a new room to play again.')
- links=links.filter(x=>x!==c);roster()}
+ if(!host)return fail('The host left. Return to Online Play to reconnect.')
+ links=links.filter(x=>x!==c)
+ if(s){level=s.level;s=null;held.fill(0);talk.hidden=touch.hidden=true;queue=[]}
+ roster()}
  c.on('close',closed);c.on('error',closed)
 }
 function localChannel(p){
  if(!window.BroadcastChannel)return false
- const id=host?'host':crypto.randomUUID(),conns=new Map(),ch=bus=new BroadcastChannel('stack-pals-'+code)
+ const id=host?'host':crypto.randomUUID(),conns=new Map(),ch=bus=new BroadcastChannel('stack-pals-v2-'+code)
  const post=(to,type,d)=>ch.postMessage({id,to,type,d})
  ch.onmessage=({data:m})=>{
  if(peer!==p||m.to!==id)return
@@ -336,9 +413,9 @@ window.addEventListener('pagehide',resetNet)
 function connect(create){
  let key=create?randomCode():$('#pin').value.trim()
  if(!/^\d{6}$/.test(key))return $('#error').textContent='Enter all six digits.'
- resetNet();code=key;host=!!create;online=true;me=0;n=1
+ resetNet();code=key;previousInput=-1;host=!!create;online=true;me=0;n=1
  showPanel('<h2>Connecting…</h2><small>Setting up a direct connection</small>')
- let prefix='stackpals-mk-v1-',p
+ let prefix='stackpals-mk-v2-',p
  try{p=peer=new Peer(create?prefix+code:prefix+crypto.randomUUID(),{secure:true,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}]}})}catch{return fail('WebRTC is unavailable. Try Chrome or Firefox.')}
  timer=setTimeout(()=>{if(peer===p)fail('Connection timed out. Try another network or use local play.')},20000)
  p.on('error',e=>{if(peer!==p||s||host&&links.length)return
@@ -351,14 +428,57 @@ function connect(create){
  else attach(p.connect(prefix+code,{reliable:true,serialization:'json'}),p)
  })
 }
+// Send only changing fields. Geometry is generated once per level on each client.
+function pack(a){
+ return [a.level,a.t,a.end,+a.got,+a.open,a.players.map(p=>[Math.round(p.x),Math.round(p.y),p.face,p.run||0,+p.out]),a.pads.map(p=>+p.on),a.blocks.map(b=>b.fall),a.beams.map(b=>b.phase)]
+}
+let received=0,previousInput=-1,lastInput=0
+function receive(d){
+ if(!Array.isArray(d)||d.length!==9)return
+ let [id,t,end,got,open,players,pads,falls,phases]=d
+ if(!Number.isInteger(id)||id<1||id>48||!Array.isArray(players)||players.length!==n||!players.every(p=>Array.isArray(p)&&p.length===5&&p.every(Number.isFinite)))return
+ if(!s||s.level!==id||t<s.t){s=build(id,n);playUI()}
+ if(![pads,falls,phases].every(Array.isArray))return
+ Object.assign(s,{t,end,got,open})
+ received=performance.now()
+ players.forEach(([x,y,face,run,out],i)=>{
+ let p=s.players[i]
+ p.fromX=p.tx==null||Math.abs(x-p.x)>65?x:p.x;p.fromY=p.ty==null||Math.abs(y-p.y)>90?y:p.y
+ Object.assign(p,{tx:x,ty:y,face,run,out})
+ })
+ s.pads.forEach((p,i)=>p.on=pads[i])
+ s.blocks.forEach((b,i)=>{
+ let d=Math.sin(t*b.speed)*b.amp
+ if(b.kind==='lift')b.y=b.y0+d
+ if(b.kind==='slide')b.x=b.x0+d
+ b.fall=falls[i];b.off=b.kind==='bridge'?!pads[0]:b.fall>0&&b.fall<=115
+ })
+ if(s.mid)s.key.y=s.blocks[s.mid].y-height(n)
+ s.beams.forEach((b,i)=>{b.phase=phases[i];b.on=b.phase<68})
+}
+function pushInput(){
+ if(!online||host||!s||!links[0])return
+ let now=performance.now()
+ if(previousInput===held[me]&&!queue.length&&now-lastInput<250)return
+ lastInput=now;previousInput=held[me]
+ send(links[0],{keys:previousInput,...queue.shift()})
+}
 setInterval(()=>{
  if(!s||!online)return
- let packet=queue.shift()||{}
- if(host){
- if(packet.jump)s.players[0].buffer=7
- if(packet.text)chatLine(0,packet.text)
- links.forEach(c=>send(c,{state:s}))
- }else if(links[0])send(links[0],{keys:held[me],...packet})
-},33)
+ if(!host)return pushInput()
+ let packet=queue.shift()
+ if(packet?.text)chatLine(0,packet.text)
+ let state=pack(s)
+ links.forEach((c,i)=>{
+ if(Date.now()-c.inputTime>1100)held[i+1]=0
+ send(c,{state})
+ })
+},40)
+function invite(){
+ const link=location.origin+location.pathname+'#room='+code
+ navigator.clipboard.writeText(link).then(()=>{$('#copy').textContent='Link copied'}).catch(()=>prompt('Room link',link))
+}
 home();requestAnimationFrame(draw)
+const invited=location.hash.match(/^#room=(\d{6})$/)
+if(invited){joinPage();$('#pin').value=invited[1]}
 </script></html>
