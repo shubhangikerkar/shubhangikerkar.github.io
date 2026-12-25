@@ -1,0 +1,130 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diode • Interactive lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#eff4f6;color:#163146;font:16px/1.5 system-ui;padding:14px}h1{font-size:clamp(22px,4vw,34px);margin:0}small,b{color:#006657}button{border:1px solid #b4c8ce;background:white;border-radius:9px;padding:9px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#006657;color:white}nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#scene{position:relative;aspect-ratio:1.56;background:#e2ebef;border-radius:14px;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none}#tags{position:absolute;inset:0;pointer-events:none}span{position:absolute;transform:translate(-50%,-50%);font-weight:650;background:#fffffff0;white-space:nowrap;padding:1px 5px;border-radius:4px;font-size:clamp(9px,1.55vw,16px)}article{background:white;padding:16px 22px;border-radius:12px;margin:14px 0}h2{font-size:19px;margin:0 0 8px}p{margin:7px 0}ol{padding-left:20px}li{margin-bottom:6px}table{width:100%;border-collapse:collapse;text-align:center}th,td{padding:5px;border-bottom:1px solid #ccdadd}th{background:#163146;color:white}#read{color:#006657;font-weight:650}input{width:50%;vertical-align:middle} @media print{body{background:white;font-size:14px;padding:0}#scene{aspect-ratio:1.65}nav,.hide{display:none}article{padding:5px;margin:10px 0}.next{break-before:page}span{font-size:12px}h1{font-size:26px}}
+ 
+body{max-width:1000px}button{padding:8px 10px;min-height:38px}button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}section{min-width:0}article{margin:8px 0;padding:13px}#meter{display:block;width:100%;height:110px}#needle{transition:transform .13s ease-out;transform-origin:150px 104px}
+#status{text-align:center;font-weight:700;color:#a13d1d}#plugs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#plugs button{background:#233c50;color:white;font-size:13px;padding:3px}#plugs button[aria-pressed=true]{background:#ffe1a1;color:#603b0b;border-color:#d19017}
+#plugs button:before{content:'● ';color:#f3c16b}#plugs button[aria-pressed=true]:before{content:'○ ';color:#603b0b}#pos{width:100%;accent-color:#007466}#board{display:flex;align-items:center;gap:5px;justify-content:space-between}#board input{flex:1;min-width:20px}#at,#total{font-weight:700;float:right}#read,small{font-size:13px}#log{font-size:14px}details{margin:14px 0}summary{cursor:pointer;color:#006657;font-weight:700}#mode{margin:7px 0}#mode button{flex:1}#save{background:#163146;color:white}#key[aria-pressed=true]{background:#a23d21}nav{margin:7px 0} #scene{margin-top:8px}
+@media(max-width:720px){body{padding:8px}main{display:block}#mode button{padding:5px;font-size:12px}article{padding:9px}#meter{height:82px}#scene{max-height:265px}button{min-height:34px;padding:6px 8px;font-size:13px}#read{margin:3px 0}nav{gap:4px}#plugs button{min-height:35px}#log{font-size:12px}span{font-size:9px;padding:1px 2px}}
+
+main{grid-template-columns:1fr 1fr}#chart{width:100%;display:block}#live{display:flex;gap:10px}output{flex:1;background:#122e43;color:#9ff6df;padding:10px;text-align:center;border-radius:8px;font:700 20px monospace}select{font:inherit;padding:4px}#calc{color:#006657;font-weight:600}#key{background:#006657;color:white}#scene{aspect-ratio:1.56}button:disabled{opacity:.45} @media(max-width:720px){main{display:block}}
+</style><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 18px;font:600 14px system-ui"><a style="color:#006655" href="index.html#exp4">← All experiments</a><a style="color:#006655" href="notes-4.pdf">Revision PDF ↗</a></div>
+<small>PHYSICS &nbsp; / &nbsp; PRACTICAL 04</small><h1>Forward-biased p–n junction</h1>
+<main><section><div id="scene"><canvas id="view"></canvas><div id="tags"></div></div>
+<nav><button id="key"></button><button id="reset">Reset view</button><button id="labels">Labels</button></nav>
+<article><div id="live"><output id="volts"></output><output id="amps"></output></div>
+<p><b>Rheostat</b> · Slide towards + to increase voltage</p>
+<div id="board"><button id="less">−10</button><input id="pos" type="range" min="0" max="700" step="5" value="0" aria-label="Diode voltage in millivolts"><button id="more">+10</button></div>
+<nav><button id="save">Record pair</button><button id="next">Next setting</button></nav>
+<small>Drag the 3D view to rotate. This practice model interpolates between 14 notebook readings. The slider sets diode voltage directly. The two missing readings are excluded.</small></article>
+</section><section>
+<article><h2>Current versus voltage</h2>
+<svg id="chart" viewBox="0 0 424 300" aria-label="Current in mA versus voltage in mV"></svg>
+<small>Green • notebook &nbsp; Red • live &nbsp; Blue • recorded &nbsp; Orange • chosen line</small>
+<p>Point A <select id="A"></select> &nbsp; B <select id="B"></select></p>
+<p id="calc"></p><small id="knee"></small>
+</article></section></main>
+<article><h2 id="count"></h2><nav><button id="load">Load 14 readings</button><button id="undo">Undo last</button><button id="clear">Clear table</button></nav>
+<table><thead><tr><th>No.</th><th>Voltage (mV)</th><th>Current (mA)</th></tr></thead><tbody id="rows"></tbody></table></article>
+<article><h2>Connections and procedure</h2>
+<ol><li>Power off. Connect supply + to the high end of the rheostat. Connect the low end through the key to supply −. Use all three terminals.</li><li>Connect the slider to P (anode). Connect N (banded cathode) to mA +. Join mA − to the low end of the rheostat.</li><li>Connect mV + to P and mV − to N. The voltmeter is across the diode. The ammeter is in series with it.</li><li>Start at zero output. Use the lab supply’s current limit and stay within the ratings of your diode and meters. Close the key, raise voltage slowly and record at least 10 pairs. Return to zero and switch off.</li></ol>
+<p>Draw a smooth I–V curve. Extend a line through a short steep section to the voltage axis for a graphical threshold estimate. Dynamic resistance is the reciprocal of the I–V slope. Change A and B to compare regions.</p></article>
+<script>
+const $=id=>document.getElementById(id),cv=$('view'),g=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:true}),pr=g&&g.createProgram();if(g){
+function shader(type,src){let s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);g.attachShader(pr,s)}
+shader(g.VERTEX_SHADER,'attribute vec3 v,c; varying vec3 col; uniform mat3 rot; uniform vec2 scale; void main(){vec3 p=rot*v;gl_Position=vec4(p.xy*scale,p.z*.007,1.);col=c;}')
+shader(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}')
+g.linkProgram(pr);g.useProgram(pr);g.enable(g.DEPTH_TEST);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer())
+for(let [i,k] of ['v','c'].entries()){let a=g.getAttribLocation(pr,k);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,24,12*i)}
+ }else{$('scene').hidden=true;$('reset').hidden=true;$('labels').hidden=true}
+let data=[],tags=[],a=-.12,b=.92,F=false,d=40,R=58
+const add=(p,q)=>p.map((x,i)=>x+q[i]),mul=(p,k)=>p.map(x=>x*k),sub=(p,q)=>add(p,mul(q,-1)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u],unit=p=>mul(p,1/Math.hypot(...p)),{sin,cos}=Math
+function face(p,q,r,s,k){let n=unit(cross(sub(q,p),sub(r,p))),l=.58+.42*Math.abs(n[2]*.92-n[0]*.34+n[1]*.2),rgb=[16,8,0].map(i=>((k>>i)&255)*l/255);for(let v of [p,q,r,p,r,s])data.push(...v,...rgb)}
+function box(x,y,z,w,h,t,k){let p=Array.from({length:8},(_,i)=>[x+(i&1?w:-w)/2,y+(i&2?h:-h)/2,z+(i&4?t:0)]);for(let j of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])face(...j.map(i=>p[i]),k)}
+function rod(p,q,r,k){let v=unit(sub(q,p)),u=unit(cross(v,Math.abs(v[2])>.9?[1,0,0]:[0,0,1])),w=cross(v,u),off=i=>add(mul(u,r*cos(i*Math.PI/8)),mul(w,r*sin(i*Math.PI/8)))
+for(let i=0;i<16;i++){let j=off(i),h=off(i+1);face(add(p,j),add(p,h),add(q,h),add(q,j),k);for(let o of [p,q])face(o,add(o,j),add(o,h),o,k)}}
+let dark=0x243849,brass=0xf1bb61,red=0xe44130,blue=0x166fc9,green=0x008d76,metal=0xc7d4db
+function wire(k,...p){for(let i=1;i<p.length;i++)rod(p[i-1],p[i],.39,k)}
+function pin(x,y,z,k=dark){rod([x,y,z],[x,y,z+1.8],.96,k);rod([x,y,z+1.8],[x,y,z+2.1],.62,brass)}
+function label(x,y,z,t){let el=document.createElement('span');el.textContent=t;$('tags').append(el);tags.push([[x,y,z],el])}
+function draw(){if(!g)return;let W=cv.clientWidth,H=cv.clientHeight;cv.width=W*2;cv.height=H*2;g.viewport(0,0,W*2,H*2)
+let m=[cos(a),sin(a)*sin(b),sin(a)*cos(b),-sin(a),cos(a)*sin(b),cos(a)*cos(b),0,cos(b),-sin(b)],z=Math.min(W/120,H/(Math.abs(sin(a))*105+Math.abs(cos(a))*64+8))
+g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniformMatrix3fv(g.getUniformLocation(pr,'rot'),false,m);g.uniform2f(g.getUniformLocation(pr,'scale'),2*z/W,2*z/H);g.drawArrays(g.TRIANGLES,0,data.length/6)
+for(let [p,el] of tags){let f=i=>p.reduce((s,x,j)=>s+x*m[i+3*j],0)*z;el.style.left=W/2+f(0)+'px';el.style.top=H/2-f(1)+'px'}}
+
+
+const V=[0,200,400,500,520,540,560,580,600,620,640,660,680,700],I=[0,0,2,8,12,14,18,22,24,32,50,52,66,92]
+let on=true,v=0,i=0,rows=[]
+function current(x){let n=V.findIndex(y=>y>=x);return n===0?0:I[n-1]+(x-V[n-1])*(I[n]-I[n-1])/(V[n]-V[n-1])}
+function scene(){
+if(!g)return
+data=[];tags=[];$('tags').replaceChildren()
+box(0,0,-2,112,66,2,0xc6d8e1)
+function meter(y,value,r,unit){
+box(9,y,0,28,15,4,dark);box(9,y+1,4,19,11,.4,0xfffefa)
+for(let k=-5;k<=5;k++){let t=k*.16;rod([9+8*sin(t),y-3+8*cos(t),4.6],[9+9*sin(t),y-3+9*cos(t),4.6],.11,dark)}
+let t=1.6*value/r-.8
+rod([9,y-3,4.75],[9+8*sin(t),y-3+8*cos(t),4.75],.24,red)
+pin(-2,y,4,y>0?red:dark);pin(20,y,4,y>0?dark:red)
+label(9,y-6,5,value+' '+unit)
+label(-3,y+5,6,y>0?'+':'−');label(21,y+5,6,y>0?'−':'+')}
+meter(21,v,700,'mV');meter(-21,i,100,'mA')
+box(-45,5,0,13,24,6,dark);pin(-43,14,6,red);pin(-43,-4,6);label(-45,5,8,'DC');label(-48,14,7,'+');label(-48,-4,7,'−')
+box(-25,0,0,12,35,1,dark)
+rod([-26,-15,4],[-26,15,4],3,0xcd8953)
+for(let y=-14;y<15;y+=.85)rod([-26,y,4],[-26,y+.23,4],3.1,dark)
+rod([-23,-15,8],[-23,15,8],.46,metal)
+let h=-14+28*Number($('pos').value)/700
+box(-23,h,6,8,2.4,4,green);pin(-25,16,1,red);pin(-25,-16,1)
+label(-25,22,5,'Rheostat')
+wire(red,[-43,14,7.6],[-38,19,3],[-25,16,2.6])
+box(-44,-21,0,15,8,1.5,dark);pin(-49,-21,1.5);pin(-39,-21,1.5)
+wire(dark,[-43,-4,7.6],[-49,-12,2],[-49,-21,3])
+rod([-49,-21,3],on?[-39,-21,3]:[-41,-21,8],.8,brass);label(-44,-28,3,on?'Closed':'Open')
+wire(dark,[-39,-21,3],[-25,-16,2.6],[-15,-21,2],[-2,-21,5.5])
+wire(green,[-20,h,9],[-12,0,3],[-2,0,3])
+wire(red,[-2,0,3],[-2,21,5.5]);wire(blue,[20,0,3],[20,21,5.5])
+rod([-2,0,3],[20,0,3],.6,metal);rod([2,0,3],[16,0,3],2.9,0x263448);rod([13,0,3],[15,0,3],3,0xdce4ec)
+pin(-2,0,1.5,red);pin(20,0,1.5)
+wire(blue,[20,0,3],[32,0,2],[32,-21,2],[20,-21,5.5])
+label(0,-6,4,'P +');label(18,-6,4,'N −');label(38,8,3,'Cathode band')
+wire(dark,[14,1,6],[22,8,4],[28,8,4])
+g.bufferData(g.ARRAY_BUFFER,new Float32Array(data),g.STATIC_DRAW);draw()
+}
+function graph(){
+let x=u=>44+u*.5,y=w=>258-w*2.35
+let q='<g font-size="12" fill="#163146" text-anchor="middle">'
+for(let n=0;n<=7;n++)q+='<path stroke="#d2e0e6" d="M'+x(n*100)+' 23V258"/><text x="'+x(n*100)+'" y="275">'+n*100+'</text>'
+for(let n=0;n<=100;n+=10)q+='<path stroke="#d2e0e6" d="M44 '+y(n)+'H394"/><text x="26" y="'+(y(n)+4)+'">'+n+'</text>'
+q+='<text x="53" y="13">I (mA)</text><text x="220" y="295">V (mV)</text></g><polyline fill="none" stroke="#008674" stroke-width="2.4" points="'+V.map((u,k)=>x(u)+','+y(I[k])).join(' ')+'"/>'
+function dot(u,w,c,r){q+='<circle cx="'+x(u)+'" cy="'+y(w)+'" r="'+r+'" fill="'+c+'"/>'}
+V.forEach((u,k)=>dot(u,I[k],'#008674',3))
+let [l,r]=[+$('A').value,+$('B').value].sort((m,n)=>m-n),dv=V[r]-V[l],di=I[r]-I[l]
+$('calc').textContent=di?'r = ΔV / ΔI = '+dv+' mV / '+di+' mA = '+(dv/di).toFixed(2)+' Ω':'Choose two points with different currents.'
+let t=di?V[l]-I[l]*dv/di:0
+$('knee').textContent=di&&l>=9&&r-l<=2?'Steep-line intercept ≈ '+t.toFixed(0)+' mV. This estimate depends on the selected region.':'For the worked example, choose 660 and 700 mV.'
+if(di&&t>=0)q+='<path d="M'+x(t)+' 258 L'+x(V[r])+' '+y(I[r])+'" stroke="#db7b15" stroke-width="2.3" stroke-dasharray="5 3"/>'
+for(let k of [l,r])dot(V[k],I[k],'#db7b15',4)
+rows.forEach(([u,w])=>dot(u,w,'#2864de',4));if(on)dot(v,i,'#ef3d2b',5);$('chart').innerHTML=q
+}
+function update(){
+v=on?Number($('pos').value):0;i=+current(v).toFixed(2)
+$('volts').textContent=v+' mV';$('amps').textContent=i+' mA';$('key').textContent=on?'Open key':'Close key'
+$('save').disabled=!on||rows.some(r=>r[0]===v)
+$('count').textContent='Observations · '+rows.length+' / 10 minimum'
+$('rows').innerHTML=rows.slice().sort((a,b)=>a[0]-b[0]).map(([u,w],k)=>'<tr><td>'+(k+1)+'</td><td>'+u+'</td><td>'+w+'</td></tr>').join('')
+graph();scene()}
+for(let id of ['A','B']){$(id).innerHTML=V.map((u,k)=>'<option value="'+k+'">'+u+' mV</option>').join('');$(id).value=id==='A'?11:13;$(id).onchange=graph}
+$('key').onclick=()=>{on=!on;update()}
+$('save').onclick=()=>{if(!$('save').disabled)rows.push([v,i]);update()}
+$('load').onclick=()=>{rows=V.map((u,k)=>[u,I[k]]);update()}
+$('clear').onclick=()=>{rows=[];update()}
+$('undo').onclick=()=>{rows.pop();update()}
+$('pos').oninput=update
+$('next').onclick=()=>{$('pos').value=V.find(u=>u>+$('pos').value)??0;update()}
+for(let k of ['more','less'])$(k).onclick=()=>{$('pos').value=Math.min(700,Math.max(0,+$('pos').value+(k==='more'?10:-10)));update()}
+$('reset').onclick=()=>{a=-.12;b=.92;draw()}
+$('labels').onclick=()=>{$('tags').hidden=!$('tags').hidden;update()}
+cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){a+=e.movementX*.009;b=Math.min(1.55,Math.max(.28,b+e.movementY*.009));draw()}};window.onresize=draw;update()
+</script>

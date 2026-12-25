@@ -1,0 +1,112 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Convex mirror • Interactive lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#eff4f6;color:#163146;font:16px/1.5 system-ui;padding:14px}h1{font-size:clamp(22px,4vw,34px);margin:0}small,b{color:#006657}button{border:1px solid #b4c8ce;background:white;border-radius:9px;padding:9px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#006657;color:white}nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#scene{position:relative;aspect-ratio:1.56;background:#e2ebef;border-radius:14px;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none}#tags{position:absolute;inset:0;pointer-events:none}span{position:absolute;transform:translate(-50%,-50%);font-weight:650;background:#fffffff0;white-space:nowrap;padding:1px 5px;border-radius:4px;font-size:clamp(9px,1.55vw,16px)}article{background:white;padding:16px 22px;border-radius:12px;margin:14px 0}h2{font-size:19px;margin:0 0 8px}p{margin:7px 0}ol{padding-left:20px}li{margin-bottom:6px}table{width:100%;border-collapse:collapse;text-align:center}th,td{padding:5px;border-bottom:1px solid #ccdadd}th{background:#163146;color:white}#read{color:#006657;font-weight:650}input{width:50%;vertical-align:middle} @media print{body{background:white;font-size:14px;padding:0}#scene{aspect-ratio:1.65}nav,.hide{display:none}article{padding:5px;margin:10px 0}.next{break-before:page}span{font-size:12px}h1{font-size:26px}}
+ 
+body{max-width:1000px}button{padding:8px 10px;min-height:38px}button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}section{min-width:0}article{margin:8px 0;padding:13px}#meter{display:block;width:100%;height:110px}#needle{transition:transform .13s ease-out;transform-origin:150px 104px}
+#status{text-align:center;font-weight:700;color:#a13d1d}#plugs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#plugs button{background:#233c50;color:white;font-size:13px;padding:3px}#plugs button[aria-pressed=true]{background:#ffe1a1;color:#603b0b;border-color:#d19017}
+#plugs button:before{content:'● ';color:#f3c16b}#plugs button[aria-pressed=true]:before{content:'○ ';color:#603b0b}#pos{width:100%;accent-color:#007466}#board{display:flex;align-items:center;gap:5px;justify-content:space-between}#board input{flex:1;min-width:20px}#at,#total{font-weight:700;float:right}#read,small{font-size:13px}#log{font-size:14px}details{margin:14px 0}summary{cursor:pointer;color:#006657;font-weight:700}#mode{margin:7px 0}#mode button{flex:1}#save{background:#163146;color:white}#key[aria-pressed=true]{background:#a23d21}nav{margin:7px 0} #scene{margin-top:8px}
+@media(max-width:720px){body{padding:8px}main{display:block}#mode button{padding:5px;font-size:12px}article{padding:9px}#meter{height:82px}#scene{max-height:265px}button{min-height:34px;padding:6px 8px;font-size:13px}#read{margin:3px 0}nav{gap:4px}#plugs button{min-height:35px}#log{font-size:12px}span{font-size:9px;padding:1px 2px}}
+
+input[type=range]{width:100%;accent-color:#007566}output{float:right;font-weight:bold}#value{font-size:22px;color:#006657;text-align:center}#meter{height:115px}#tip{min-height:46px;font-size:15px}#scene{margin-top:0}#buttons button{flex:1}#buttons{flex-wrap:nowrap}small{display:block}main{grid-template-columns:1.25fr 1fr} @media(max-width:720px){main{display:block}#meter{height:77px}#tip{min-height:0}}
+</style>
+
+<style>#go{background:#006657;color:white}#guide{border-left:4px solid #008674}#status{text-align:left;font-size:14px}#plot{width:100%;max-width:430px;display:block;margin:auto}#eyeview{width:100%;height:80px}#scene{aspect-ratio:1.9}#bench{align-items:start}summary{cursor:pointer}#panel{font-size:14px}#panel p{margin:4px 0}#panel nav{margin:5px 0}#guide p{min-height:3em}#guide h2{margin:2px 0} @media(max-width:720px){#scene{aspect-ratio:1.75}#guide p{font-size:15px}}
+</style>
+<style>#guide{margin:8px 0}#guide p{min-height:0}#scene{aspect-ratio:2}#photo{width:100%;display:block;border-radius:10px}#go{font-weight:bold}#readout{font-weight:bold;color:#006657}#eyeview{height:70px}#status{font-weight:500}#detail{background:#e3f3ed;padding:10px;border-radius:8px}#bench{grid-template-columns:1fr 1fr}button:disabled{opacity:.45}summary{cursor:pointer}#guide h2{font-size:19px}#panel{font-size:15px}article{margin:8px 0}</style>
+<style>#scene{aspect-ratio:1.86;max-height:none;background:linear-gradient(#dbe6ed,#f6fbff)}input[type=range]{width:100%}#tags span{font-size:clamp(10px,1.45vw,16px)}#tags span{max-width:100%}button{font-size:14px}#stage{color:#036459;font-weight:700}#zoom{width:36%}</style>
+<small>OPTICAL BENCH &nbsp; / &nbsp; EXPERIMENT 08</small><h1>Convex mirror</h1>
+<nav><button id="with">1 · With mirror</button><button id="without">2 · Remove mirror</button></nav>
+<div id="scene"><canvas id="view"></canvas><div id="tags"></div></div>
+<nav><button id="reset">Reset view</button><button id="labels">Labels</button><button id="rays">Ray paths</button><button id="left">Left view</button><button id="right">Right view</button></nav>
+<label>Zoom <input type="range" min="0.7" max="2" step="0.05" value="1" id="zoom"></label> · Drag to rotate
+<article><div id="stage"></div><p id="how"></p><b id="val"></b><input id="pos" type="range" step="0.1" aria-label="Pin position"><nav><button id="align">Align pin</button><button id="toggle">Remove mirror</button></nav>
+<b>Lens to mirror distance</b><nav id="gap"></nav><p id="result"></p></article>
+<details><summary>How to take a reading</summary><ol><li>Align the object pin, lens and mirror. The bulging reflective side faces the lens. Look from the left. Slide O until its tip and the returning image stay together when you move your eye sideways.</li><li>Record LM. Remove only the mirror, keeping O and L fixed.</li><li>Look from the right. Move I until its tip and the inverted real image show no relative movement. Record LI, then calculate R = LI − LM.</li><li>Repeat at all five gaps. Your notebook mean R is 45.56 cm, giving f = 22.78 cm.</li></ol></details><small>Notebook replay · The lens mark of 35 cm and object positions are illustrative. Rays show the aligned case. Dashed extensions beyond the mirror indicate the centre of curvature.</small>
+<script>
+const $=id=>document.getElementById(id),cv=$('view'),g=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:true}),pr=g&&g.createProgram();if(g){
+function shader(type,src){let s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);g.attachShader(pr,s)}
+shader(g.VERTEX_SHADER,'attribute vec3 v,c; varying vec3 col; uniform mat3 rot; uniform vec2 scale; void main(){vec3 p=rot*v;gl_Position=vec4(p.xy*scale,p.z*.007,1.);col=c;}')
+shader(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}')
+g.linkProgram(pr);g.useProgram(pr);g.enable(g.DEPTH_TEST);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer())
+for(let [i,k] of ['v','c'].entries()){let a=g.getAttribLocation(pr,k);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,24,12*i)}
+ }else{$('scene').innerHTML='Open this file in a WebGL browser to see the model.'}
+let data=[],tags=[],a=-.28,b=.35,F=false,d=40
+const add=(p,q)=>p.map((x,i)=>x+q[i]),mul=(p,k)=>p.map(x=>x*k),sub=(p,q)=>add(p,mul(q,-1)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u],unit=p=>mul(p,1/Math.hypot(...p)),{sin,cos}=Math
+function face(p,q,r,s,k){let n=unit(cross(sub(q,p),sub(r,p))),l=.58+.42*Math.abs(n[2]*.92-n[0]*.34+n[1]*.2),rgb=[16,8,0].map(i=>((k>>i)&255)*l/255);for(let v of [p,q,r,p,r,s])data.push(...v,...rgb)}
+function box(x,y,z,w,h,t,k){let p=Array.from({length:8},(_,i)=>[x+(i&1?w:-w)/2,y+(i&2?h:-h)/2,z+(i&4?t:0)]);for(let j of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])face(...j.map(i=>p[i]),k)}
+function rod(p,q,r,k){let v=unit(sub(q,p)),u=unit(cross(v,Math.abs(v[2])>.9?[1,0,0]:[0,0,1])),w=cross(v,u),off=i=>add(mul(u,r*cos(i*Math.PI/8)),mul(w,r*sin(i*Math.PI/8)))
+for(let i=0;i<16;i++){let j=off(i),h=off(i+1);face(add(p,j),add(p,h),add(q,h),add(q,j),k);for(let o of [p,q])face(o,add(o,j),add(o,h),o,k)}}
+let dark=0x243849,brass=0xf1bb61,red=0xe44130,blue=0x166fc9,green=0x008d76,metal=0xc7d4db
+function wire(k,...p){for(let i=1;i<p.length;i++)rod(p[i-1],p[i],.39,k)}
+function pin(x,y,z,k=dark){rod([x,y,z],[x,y,z+1.8],.96,k);rod([x,y,z+1.8],[x,y,z+2.1],.62,brass)}
+function label(x,y,z,t){let el=document.createElement('span');el.textContent=t;$('tags').append(el);tags.push([[x,y,z],el])}
+function draw(){if(!g)return;let W=cv.clientWidth,H=cv.clientHeight;cv.width=W*2;cv.height=H*2;g.viewport(0,0,W*2,H*2)
+let m=[cos(a),sin(a)*sin(b),sin(a)*cos(b),-sin(a),cos(a)*sin(b),cos(a)*cos(b),0,cos(b),-sin(b)],z=zoom*Math.min(W/120,H/(Math.abs(sin(a))*105+Math.abs(cos(a))*64+8))
+g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniformMatrix3fv(g.getUniformLocation(pr,'rot'),false,m);g.uniform2f(g.getUniformLocation(pr,'scale'),2*z/W,2*z/H);g.drawArrays(g.TRIANGLES,0,data.length/6)
+for(let [p,el] of tags){let f=i=>p.reduce((s,x,j)=>s+x*m[i+3*j],0)*z;el.style.left=W/2+f(0)+'px';el.style.top=H/2-f(1)+'px'}}
+
+
+
+
+
+
+let trial=[[10,59.4],[12,58.4],[14,61],[16,57],[18,62]],idx=0,second=false,rays=true,pinMark=1,zoom=1,parts=[]
+function part(name){parts.push([name,data.length/6])}
+const fix=n=>n.toFixed(1)
+function first(){let v=trial[idx][1];return +(35-20*v/(v-20)).toFixed(1)}
+function scene(m){
+if(!g)return
+data=[];tags=[];parts=[];part('Optical bench');$('tags').replaceChildren()
+box(0,0,-17,104,10,2,dark);box(0,-4,-15,100,2,.4,0xfce8b6)
+for(let x=-50;x<=50;x++)box(x,-4,-14.6,.12,x%5?.8:2,.12,dark)
+for(let x of [-46,46])box(x,0,-20,7,15,3,dark)
+function stand(x,k){box(x,0,-14.5,4,7,2,k);rod([x,0,-13],[x,0,-8],.6,metal)}
+let l=-15,o=(second?first():pinMark)-50,r=second?pinMark-50:l+m
+part('Object pin');stand(o,0xc95e14)
+rod([o,0,-10],[o,0,0],.35,0xcc641c)
+
+function disc(x,mirror){
+for(let i=0;i<48;i++){
+let p=t=>[x,9*cos(t*Math.PI/24),9*sin(t*Math.PI/24)]
+rod(p(i),p(i+1),.5,dark)
+for(let s of mirror?[-1]:[-1,1]){let h=t=>[x+s*1.4,5*cos(t*Math.PI/24),5*sin(t*Math.PI/24)];face(p(i),p(i+1),h(i+1),h(i),mirror?metal:0x95dce9);face(h(i),h(i+1),[x+s*2,0,0],[x+s*2,0,0],mirror?0x8796a3:0x9edfed)}}}
+part('Biconvex lens');stand(l,blue);disc(l,false);part(second?'Image pin':'Convex mirror');stand(r,green);if(!second)disc(r,true);else rod([r,0,-10],[r,0,0],.35,green)
+if(rays&&Math.abs(pinMark-(second?35+trial[idx][1]:first()))<.01){
+let end=l+trial[idx][1];part('Ray paths')
+for(let h of [-6,6]){
+rod([o,0,0],[l,0,h],.17,red)
+let at=x=>[x,0,h*(end-x)/(end-l)]
+rod(at(l),at(second?end:r),.17,red)
+if(!second)for(let x=r+1;x<end;x+=2)rod(at(x),at(Math.min(x+1,end)),.11,blue)
+}
+if(!second)label(end,0,4,'C')
+}
+label(o,0,6,'O · Pin');label(l,0,18,'L · Lens');label(r,0,second?7:10,second?'I · Pin':'M · Mirror')
+for(let x of [o,l,r])label(x,0,x===l?-26:-20,fix(50+x))
+g.bufferData(g.ARRAY_BUFFER,new Float32Array(data),g.STATIC_DRAW);draw()}
+
+function update(){
+let [m,v]=trial[idx],target=second?35+v:first(),ok=Math.abs(pinMark-target)<.01
+$('pos').min=second?70:0;$('pos').max=second?99:12;$('pos').value=pinMark
+$('stage').textContent=second?'2 · Image pin on the right':'1 · Object pin on the left'
+$('val').textContent=(second?'I':'O')+' at '+fix(pinMark)+' cm'
+$('how').textContent=(second?'O and L are fixed. Look from the right. ':'Look from the left. ')+(ok?'Pin aligned.':pinMark<target?'Move the pin to a higher mark.':'Move the pin to a lower mark.')
+$('result').textContent='LM = '+m+' cm'+(second?' · LI = '+fix(pinMark-35)+' cm'+(ok?' · R = '+fix(v-m)+' cm':''):' · Mirror mark = '+(35+m)+' cm')
+$('toggle').textContent=second?'Replace mirror':'Remove mirror'
+$('toggle').disabled=!ok&&!second;$('without').disabled=!ok&&!second
+for(let [id,n] of [['with',!second],['without',second],['rays',rays]])$(id).setAttribute('aria-pressed',n)
+trial.forEach((t,i)=>$('gap').children[i].setAttribute('aria-pressed',i===idx))
+scene(m)}
+function change(q){second=q;pinMark=q?80:first();update()}
+trial.forEach(([m],i)=>{let btn=document.createElement('button');btn.textContent=m+' cm';btn.onclick=()=>{idx=i;change(false)};$('gap').append(btn)})
+$('pos').oninput=e=>{pinMark=+e.target.value;update()}
+$('align').onclick=()=>{pinMark=second?35+trial[idx][1]:first();update()}
+$('toggle').onclick=()=>change(!second);$('with').onclick=()=>change(false);$('without').onclick=()=>change(true)
+$('rays').onclick=()=>{rays=!rays;update()}
+$('zoom').oninput=e=>{zoom=+e.target.value;draw()}
+$('left').onclick=()=>{a=-1.34;b=.22;draw()};$('right').onclick=()=>{a=1.34;b=.22;draw()}
+$('reset').onclick=()=>{a=-.28;b=.35;zoom=1;$('zoom').value=1;draw()}
+$('labels').onclick=()=>{$('tags').hidden=!$('tags').hidden;update()}
+cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){a+=e.movementX*.009;b=Math.min(1.55,Math.max(.05,b+e.movementY*.009));draw()}};window.onresize=draw;change(false)
+</script>

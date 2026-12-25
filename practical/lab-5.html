@@ -1,0 +1,166 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Half deflection • Interactive lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#eff4f6;color:#163146;font:16px/1.5 system-ui;padding:14px}h1{font-size:clamp(22px,4vw,34px);margin:0}small,b{color:#006657}button{border:1px solid #b4c8ce;background:white;border-radius:9px;padding:9px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#006657;color:white}nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#scene{position:relative;aspect-ratio:1.56;background:#e2ebef;border-radius:14px;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none}#tags{position:absolute;inset:0;pointer-events:none}span{position:absolute;transform:translate(-50%,-50%);font-weight:650;background:#fffffff0;white-space:nowrap;padding:1px 5px;border-radius:4px;font-size:clamp(9px,1.55vw,16px)}article{background:white;padding:16px 22px;border-radius:12px;margin:14px 0}h2{font-size:19px;margin:0 0 8px}p{margin:7px 0}ol{padding-left:20px}li{margin-bottom:6px}table{width:100%;border-collapse:collapse;text-align:center}th,td{padding:5px;border-bottom:1px solid #ccdadd}th{background:#163146;color:white}#read{color:#006657;font-weight:650}input{width:50%;vertical-align:middle} @media print{body{background:white;font-size:14px;padding:0}#scene{aspect-ratio:1.65}nav,.hide{display:none}article{padding:5px;margin:10px 0}.next{break-before:page}span{font-size:12px}h1{font-size:26px}}
+ 
+body{max-width:1000px}button{padding:8px 10px;min-height:38px}button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}section{min-width:0}article{margin:8px 0;padding:13px}#meter{display:block;width:100%;height:110px}#needle{transition:transform .13s ease-out;transform-origin:150px 104px}
+#status{text-align:center;font-weight:700;color:#a13d1d}#plugs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#plugs button{background:#233c50;color:white;font-size:13px;padding:3px}#plugs button[aria-pressed=true]{background:#ffe1a1;color:#603b0b;border-color:#d19017}
+#plugs button:before{content:'● ';color:#f3c16b}#plugs button[aria-pressed=true]:before{content:'○ ';color:#603b0b}#pos{width:100%;accent-color:#007466}#board{display:flex;align-items:center;gap:5px;justify-content:space-between}#board input{flex:1;min-width:20px}#at,#total{font-weight:700;float:right}#read,small{font-size:13px}#log{font-size:14px}details{margin:14px 0}summary{cursor:pointer;color:#006657;font-weight:700}#mode{margin:7px 0}#mode button{flex:1}#save{background:#163146;color:white}#key[aria-pressed=true]{background:#a23d21}nav{margin:7px 0} #scene{margin-top:8px}
+@media(max-width:720px){body{padding:8px}main{display:block}#mode button{padding:5px;font-size:12px}article{padding:9px}#meter{height:82px}#scene{max-height:265px}button{min-height:34px;padding:6px 8px;font-size:13px}#read{margin:3px 0}nav{gap:4px}#plugs button{min-height:35px}#log{font-size:12px}span{font-size:9px;padding:1px 2px}}
+
+input[type=range]{width:100%;accent-color:#007566}output{float:right;font-weight:bold}#value{font-size:22px;color:#006657;text-align:center}#meter{height:115px}#tip{min-height:46px;font-size:15px}#scene{margin-top:0}#buttons button{flex:1}#buttons{flex-wrap:nowrap}small{display:block}main{grid-template-columns:1.25fr 1fr} @media(max-width:720px){main{display:block}#meter{height:77px}#tip{min-height:0}}
+</style><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 18px;font:600 14px system-ui"><a style="color:#006655" href="index.html#exp5">← All experiments</a><a style="color:#006655" href="notes-5.pdf">Revision PDF ↗</a></div>
+<small>PHYSICS &nbsp; / &nbsp; PRACTICAL 05</small><h1>Galvanometer · Half deflection</h1>
+<style>
+#lesson{background:white;border:1px solid #bdd5d6;border-radius:14px;padding:14px;margin:10px 0}
+#lesson h2{font-size:18px;margin:4px 0}#lesson summary{cursor:pointer;font-weight:bold;color:#006657}
+#lesson p{margin:6px 0}#lesson li{margin-bottom:10px}#lesson ol{padding-left:24px}
+#go{background:#006657;color:white;font-weight:bold}#lesson progress{accent-color:#006657;width:100%;height:7px;display:block;margin:6px 0}
+#lesson nav{margin:8px 0}#lesson details{border-top:1px solid #dde8e8;padding-top:8px;margin:8px 0 0}#guideText{font-size:15px}
+#reading{background:#eaf5f2;border-radius:6px;padding:7px;color:#005447;font-size:14px;font-weight:bold}
+#lesson button{min-height:38px}#lesson li::marker{color:#007265;font-weight:bold}
+</style><div id="lesson"><small id="stage"></small><progress id="progress" max="5" value="0"></progress>
+<div aria-live="polite"><h2 id="guideTitle"></h2><p id="guideText"></p><div id="reading"></div></div>
+<nav><button id="prevStep">Back</button><button id="go"></button><button id="see">View circuit ↓</button></nav>
+<details id="allSteps"><summary>Full procedure, observation columns and result</summary><ol><li><b>Identify the apparatus</b><br>Find the 1.5 V cell, series box R, galvanometer G, shunt box S and keys K₁ and K₂. The 3D circuit is already connected. Follow the next steps to reproduce it on the lab bench.</li><li><b>Connect the positive side</b><br>Keep both keys open. Connect battery (+) to one terminal of R. Connect the other terminal of R to G (+).</li><li><b>Finish the main circuit</b><br>Connect G (−) to one terminal of K₁. Connect the other terminal of K₁ to battery (−). K₁ controls the entire circuit.</li><li><b>Connect the shunt across G</b><br>Join G (+) to one terminal of S. Connect the other terminal of S to K₂. Connect the free terminal of K₂ to G (−). This branch is parallel to G.</li><li><b>Set the starting resistances</b><br>Check that the pointer rests at zero. Start with R = 10,000 Ω and S = 0 Ω. On a plug box, remove plugs totalling R and insert all shunt plugs. Both keys must be open. The simulator starts this way.</li><li><b>Take the initial reading</b><br>Leave K₂ open. Close K₁. Reduce R gradually until the pointer reaches an even number within the scale. Aim for 30, 28, 26, 24 and 22 divisions on successive trials. Never force the pointer beyond the scale.</li><li><b>Fill the first three columns</b><br>Write the initial deflection θ, the corresponding R in ohms, and θ/2. For example, 30 divisions gives a target of 15. Keep R unchanged for the rest of this trial.</li><li><b>Insert the shunt</b><br>With S initially zero, close K₂. The needle should return to zero. If it does not, open K₁ and check the plugs and connections.</li><li><b>Find half deflection</b><br>Increase S by removing shunt plugs. Readjust in smaller steps until the pointer shows θ/2. Record the total removed resistance under S. In the simulator use the S slider and ±0.1 Ω buttons or tap Find half.</li><li><b>Calculate the last column</b><br>Use the original θ. In the school approximation G ≈ S, calculate k = 1.5 / [(R + S) × θ] A/div. The simulator displays µA/div. Multiply that value by 10⁻⁶ for A/div.</li><li><b>Repeat and finish</b><br>Open K₁ first, then K₂. Reset S to zero and R to a high value. Repeat for the other deflections. Open both keys at the end. Add the five S values and divide by five. Average the five k values separately.</li></ol><b>Result for your answer sheet</b><p>The resistance of the galvanometer is approximately ___ Ω. Its figure of merit is ___ A/div. Your notebook example gives 71 Ω and 3.11 × 10⁻⁵ A/div. Use your own means.</p><small>No graph is required.</small></details></div><main><section><div id="scene"><canvas id="view"></canvas><div id="tags"></div></div>
+<nav><button id="reset">Reset view</button><button id="labels">Labels</button><button id="restart">Restart trial</button></nav>
+<article><svg id="meter" viewBox="0 0 300 127"><g id="marks"></g><path id="needle" d="M148 104 L150 23 L152 104 Z" fill="#db4526"/><circle cx="150" cy="104" r="5" fill="#163146"/></svg><div id="value"></div>
+<nav><button id="k1"></button><button id="k2"></button></nav><p id="tip"></p></article></section>
+<section><article><output id="rv"></output><b>R · Series box</b><input id="r" aria-label="Series resistance" type="range" min="1500" max="10000" step="1" value="10000">
+<small>Set the initial deflection in divisions</small><nav id="buttons"></nav>
+<output id="sv"></output><b>S · Shunt box</b><input type="range" id="s" aria-label="Shunt resistance" min="0" max="150" step="0.1" value="0">
+<nav><button id="down">−0.1 Ω</button><button id="up">+0.1 Ω</button><button id="half">Find half</button></nav>
+<p id="target"></p><button id="save">Record pair</button></article>
+<article><b>Try a complete trial</b><p>Close K₁ with K₂ open. Tap 30 to adjust R. Note θ, then close K₂ with S at zero. Raise S until the needle reads 15. Record the row and repeat for 28, 26, 24 and 22.</p></article></section></main>
+<article><h2>Practice observations</h2><table><thead><tr><th>θ</th><th>R (Ω)</th><th>θ/2</th><th>S (Ω)</th><th>k (µA/div)</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="mean"></p><button id="undo">Undo last</button> <button id="clear">Clear rows</button></article>
+<article><h2>How to read the circuit</h2>
+<p>Drag to rotate. R limits the total current. K₁ controls the whole circuit. K₂ connects S across G, so some current bypasses the galvanometer. Increasing S sends more current back through G.</p>
+<p>The model uses a 1.5 V ideal cell, G = 71 Ω and k = 31.1 µA/div. The box sliders set resistance directly. Half deflection is accepted within 0.02 division. The table uses the school approximation G ≈ S and k = E / [(R + S)θ].</p>
+<p>For an ideal circuit at exact half deflection, G = RS / (R − S). This explains why simulated S is slightly below 71 Ω. The PDF works through the photographed readings separately.</p></article>
+<script>
+const $=id=>document.getElementById(id),cv=$('view'),g=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:true}),pr=g&&g.createProgram();if(g){
+function shader(type,src){let s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);g.attachShader(pr,s)}
+shader(g.VERTEX_SHADER,'attribute vec3 v,c; varying vec3 col; uniform mat3 rot; uniform vec2 scale; void main(){vec3 p=rot*v;gl_Position=vec4(p.xy*scale,p.z*.007,1.);col=c;}')
+shader(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}')
+g.linkProgram(pr);g.useProgram(pr);g.enable(g.DEPTH_TEST);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer())
+for(let [i,k] of ['v','c'].entries()){let a=g.getAttribLocation(pr,k);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,24,12*i)}
+ }else{$('scene').hidden=true;$('reset').hidden=true;$('labels').hidden=true}
+let data=[],tags=[],a=-.12,b=.92,F=false,d=40
+const add=(p,q)=>p.map((x,i)=>x+q[i]),mul=(p,k)=>p.map(x=>x*k),sub=(p,q)=>add(p,mul(q,-1)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u],unit=p=>mul(p,1/Math.hypot(...p)),{sin,cos}=Math
+function face(p,q,r,s,k){let n=unit(cross(sub(q,p),sub(r,p))),l=.58+.42*Math.abs(n[2]*.92-n[0]*.34+n[1]*.2),rgb=[16,8,0].map(i=>((k>>i)&255)*l/255);for(let v of [p,q,r,p,r,s])data.push(...v,...rgb)}
+function box(x,y,z,w,h,t,k){let p=Array.from({length:8},(_,i)=>[x+(i&1?w:-w)/2,y+(i&2?h:-h)/2,z+(i&4?t:0)]);for(let j of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])face(...j.map(i=>p[i]),k)}
+function rod(p,q,r,k){let v=unit(sub(q,p)),u=unit(cross(v,Math.abs(v[2])>.9?[1,0,0]:[0,0,1])),w=cross(v,u),off=i=>add(mul(u,r*cos(i*Math.PI/8)),mul(w,r*sin(i*Math.PI/8)))
+for(let i=0;i<16;i++){let j=off(i),h=off(i+1);face(add(p,j),add(p,h),add(q,h),add(q,j),k);for(let o of [p,q])face(o,add(o,j),add(o,h),o,k)}}
+let dark=0x243849,brass=0xf1bb61,red=0xe44130,blue=0x166fc9,green=0x008d76,metal=0xc7d4db
+function wire(k,...p){for(let i=1;i<p.length;i++)rod(p[i-1],p[i],.39,k)}
+function pin(x,y,z,k=dark){rod([x,y,z],[x,y,z+1.8],.96,k);rod([x,y,z+1.8],[x,y,z+2.1],.62,brass)}
+function label(x,y,z,t){let el=document.createElement('span');el.textContent=t;$('tags').append(el);tags.push([[x,y,z],el])}
+function draw(){if(!g)return;let W=cv.clientWidth,H=cv.clientHeight;cv.width=W*2;cv.height=H*2;g.viewport(0,0,W*2,H*2)
+let m=[cos(a),sin(a)*sin(b),sin(a)*cos(b),-sin(a),cos(a)*sin(b),cos(a)*cos(b),0,cos(b),-sin(b)],z=Math.min(W/120,H/(Math.abs(sin(a))*105+Math.abs(cos(a))*64+8))
+g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniformMatrix3fv(g.getUniformLocation(pr,'rot'),false,m);g.uniform2f(g.getUniformLocation(pr,'scale'),2*z/W,2*z/H);g.drawArrays(g.TRIANGLES,0,data.length/6)
+for(let [p,el] of tags){let f=i=>p.reduce((s,x,j)=>s+x*m[i+3*j],0)*z;el.style.left=W/2+f(0)+'px';el.style.top=H/2-f(1)+'px'}}
+
+
+
+let main=false,shunt=false,R=10000,S=0,theta=0,now=0,rows=[],ok=false
+const G=71,K=31.1e-6,E=1.5
+function scene(){
+if(!g)return
+data=[];tags=[];$('tags').replaceChildren()
+box(0,0,-2,110,66,2,0xcadbe2)
+function rb(x,y,n,name,scale){
+box(x,y,0,26,15,4,0x93522c);box(x,y,4,26,15,.5,dark)
+for(let i=0;i<10;i++){let u=x-8+4*(i%5),v=y+(i<5?2:-2);if(i<Math.round(n*10/scale))rod([u,v,4.5],[u,v,4.8],1,0x000000);else pin(u,v,4.5,brass)}
+pin(x-12,y,4.5);pin(x+12,y,4.5);label(x,y+8,7,name+' '+n+' Ω')}
+rb(-34,0,R,'R',10000);rb(0,22,S,'S',150)
+function key(x,y,state,name){
+box(x,y,0,15,7,1.5,dark);pin(x-5,y,1.5);pin(x+5,y,1.5)
+rod([x-5,y,3],state?[x+5,y,3]:[x+3,y,8],.75,brass);label(x,y-6,3,name+(state?' closed':' open'))}
+key(28,-23,main,'K₁');key(28,22,shunt,'K₂')
+box(-14,-23,0,23,10,5,dark);pin(-23,-23,5,red);pin(-5,-23,5);label(-14,-23,7,'+ 1.5 V −')
+box(6,0,0,25,15,4,dark);box(6,0,4,18,12,.5,0xfffafa)
+for(let k=-6;k<=6;k++){let t=k*.17;rod([6+8*sin(t),-4+8*cos(t),4.7],[6+9*sin(t),-4+9*cos(t),4.7],.12,dark)}
+let t=Math.min(1,now/30)*1.02
+rod([6,-4,5],[6+8.7*sin(t),-4+8.7*cos(t),5],.26,red);pin(-5,0,4,red);pin(17,0,4);label(6,-8,5,'+ G −')
+wire(red,[-23,-23,6.5],[-48,-23,2],[-48,0,6],[-46,0,6])
+wire(red,[-22,0,6],[-12,0,6],[-5,0,5.5])
+wire(blue,[-12,0,6],[-12,22,6]);pin(-12,0,4,brass)
+wire(blue,[12,22,6],[23,22,3])
+wire(blue,[33,22,3],[42,22,2],[42,0,2])
+wire(dark,[17,0,5.5],[42,0,2],[42,-23,2],[33,-23,3]);pin(42,0,.4,brass)
+wire(dark,[23,-23,3],[-5,-23,6.5])
+g.bufferData(g.ARRAY_BUFFER,new Float32Array(data),g.STATIC_DRAW);draw()}
+function update(){
+theta=E/((R+G)*K)
+now=!main?0:shunt?E*S/(K*(R*G+R*S+G*S)):theta
+ok=main&&shunt&&theta<=30.01&&Math.abs(now-theta/2)<=.02001
+$('r').value=R;$('s').value=S;$('rv').textContent=R+' Ω';$('sv').textContent=S.toFixed(1)+' Ω'
+$('needle').style.transform='rotate('+Math.min(30,now)*2+'deg)'
+$('value').textContent=now>30.01?'Off scale · raise R':now.toFixed(2)+' div'
+$('target').textContent='θ = '+theta.toFixed(2)+' div   ·   Target '+(theta/2).toFixed(2)+' div'
+$('tip').textContent=!main?'Close K₁ to start.':theta>30.01?'Increase R before continuing.':!shunt?'Note the initial deflection. Close K₂ to connect the shunt.':ok?'Half deflection reached. Record this trial.':now<theta/2?'Increase S to raise the needle.':'Reduce S to lower the needle.'
+for(let [id,name,v] of [['k1','K₁',main],['k2','K₂',shunt]]){$(id).textContent=name+(v?' closed · open':' open · close');$(id).setAttribute('aria-pressed',v)}
+$('save').disabled=!ok||rows.some(r=>r[1]===R)
+$('half').disabled=!main||!shunt
+$('rows').innerHTML=rows.map(r=>'<tr>'+r.map((v,i)=>'<td>'+v.toFixed([2,0,2,1,2][i])+'</td>').join('')+'</tr>').join('')
+let avg=i=>rows.reduce((a,r)=>a+r[i],0)/rows.length
+$('mean').textContent=rows.length?rows.length+' trials · Mean S = '+avg(3).toFixed(2)+' Ω · Mean k ≈ '+avg(4).toFixed(2)+' µA/div':'Use five different R values.'
+scene()}
+for(let i=-30;i<=30;i++){
+let t=i*Math.PI/90
+$('marks').innerHTML+='<path d="M150 23V'+(i%5?27:32)+'" stroke="#163146" transform="rotate('+i*2+' 150 104)"/>'+(i%10?'':'<text font-size="12" text-anchor="middle" x="'+(150+96*sin(t))+'" y="'+(108-96*cos(t))+'">'+i+'</text>')}
+for(let n of [30,28,26,24,22]){let b=document.createElement('button');b.textContent=n;b.onclick=()=>{R=Math.ceil(E/(K*n)-G);shunt=false;S=0;update()};$('buttons').append(b)}
+$('r').oninput=e=>{R=+e.target.value;update()}
+$('s').oninput=e=>{S=+e.target.value;update()}
+$('up').onclick=()=>{S=Math.min(150,Math.round(S*10+1)/10);update()}
+$('down').onclick=()=>{S=Math.max(0,Math.round(S*10-1)/10);update()}
+$('half').onclick=()=>{S=+((R*G)/(R+G)).toFixed(1);update()}
+$('k1').onclick=()=>{main=!main;update()}
+$('k2').onclick=()=>{shunt=!shunt;update()}
+$('restart').onclick=()=>{main=shunt=false;R=10000;S=0;update()}
+$('save').onclick=()=>{if(!$('save').disabled)rows.push([theta,R,theta/2,S,1e6*E/((R+S)*theta)]);update()}
+$('clear').onclick=()=>{rows=[];update()}
+$('undo').onclick=()=>{rows.pop();update()}
+$('reset').onclick=()=>{a=-.12;b=.92;draw()}
+$('labels').onclick=()=>{$('tags').hidden=!$('tags').hidden;update()}
+cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){a+=e.movementX*.009;b=Math.min(1.55,Math.max(.28,b+e.movementY*.009));draw()}};window.onresize=draw;update()
+
+const prep=[["Identify the apparatus", "Find the 1.5 V cell, series box R, galvanometer G, shunt box S and keys K\u2081 and K\u2082. The 3D circuit is already connected. Follow the next steps to reproduce it on the lab bench."], ["Connect the positive side", "Keep both keys open. Connect battery (+) to one terminal of R. Connect the other terminal of R to G (+)."], ["Finish the main circuit", "Connect G (\u2212) to one terminal of K\u2081. Connect the other terminal of K\u2081 to battery (\u2212). K\u2081 controls the entire circuit."], ["Connect the shunt across G", "Join G (+) to one terminal of S. Connect the other terminal of S to K\u2082. Connect the free terminal of K\u2082 to G (\u2212). This branch is parallel to G."], ["Set the starting resistances", "Check that the pointer rests at zero. Start with R = 10,000 \u03a9 and S = 0 \u03a9. On a plug box, remove plugs totalling R and insert all shunt plugs. Both keys must be open. The simulator starts this way."]]
+
+let page=0
+function coach(){
+let n=rows.length
+$('progress').value=Math.min(5,n)
+$('prevStep').disabled=page===0
+function show(title,body,action,fn){
+ $('guideTitle').textContent=title;$('guideText').textContent=body
+ $('go').textContent=action;$('go').onclick=fn
+}
+function click(id){return () => $(id).onclick()}
+$('stage').textContent='SETUP  '+(page+1)+' / '+prep.length+'   ·   '+n+' readings saved'
+$('reading').textContent='K₁ '+(main?'closed':'open')+' · K₂ '+(shunt?'closed':'open')+' · R '+R+' Ω · S '+S.toFixed(1)+' Ω · '+now.toFixed(2)+' div'
+if(page<prep.length){return show(...prep[page],page===prep.length-1?'Start guided practice':'Next step →',()=>{page++;coach()})}
+$('stage').textContent=n>=5?'FINAL CHECK':'TRIAL '+(n+1)+' / 5   ·   '+n+' saved'
+const finish=()=>show('Write the result','Use the means or comparisons below the table. Open the full procedure for the result sentence. No graph is required.','See my readings',()=>$('rows').scrollIntoView({block:'center'}))
+
+if(n>=5){
+ if(main)return show('Switch off the main circuit','Open K₁ first to stop the current.','Open K₁',click('k1'))
+ if(shunt)return show('Disconnect the shunt','Open K₂. Your five observations will stay in the table.','Open K₂',click('k2'))
+ return finish()
+}
+let targets=[30,28,26,24,22],idx=targets.findIndex(t=>!rows.some(r=>Math.abs(r[0]-t)<.05)),t=targets[idx]
+if(rows.some(r=>r[1]===R)||(!main&&(shunt||R!==10000||S!==0)))return show('Prepare the next trial','Open both keys. Return R to 10,000 Ω and S to zero before taking a fresh reading.','Reset apparatus',click('restart'))
+if(!main)return show('1 · Close only the main key','Leave K₂ open. At high R you should see a small deflection.','Close K₁',click('k1'))
+if(Math.abs(theta-t)>.05)return show('2 · Adjust R for '+t+' divisions','Keep K₂ open and reduce R slowly. The button below sets the nearest simulated value. Read the needle to the nearest division.','Set θ ≈ '+t,()=>$('buttons').children[idx].onclick())
+if(!shunt)return show('3 · Write θ, R and θ/2','Enter θ ≈ '+t+' div and R = '+R+' Ω. Your target is '+t/2+' div. Keep R fixed. Set S to zero, then close K₂.','Set S = 0 and close K₂',()=>{S=0;shunt=true;update()})
+if(!ok)return show('4 · Adjust only S','Aim for '+t/2+' divisions. '+(now<theta/2?'Increase':'Decrease')+' S with the slider below. Or use the button to demonstrate half deflection.','Find half',click('half'))
+return show('5 · Write S and calculate k','Enter S = '+S.toFixed(1)+' Ω. Use the original θ, not θ/2. Using the unrounded θ gives k ≈ '+(1.5e6/((R+S)*theta)).toFixed(2)+' µA/div.','Record this row',click('save'))
+
+}
+$('prevStep').onclick=()=>{page=Math.max(0,page-1);coach()}
+$('see').onclick=()=>$('scene').scrollIntoView({block:'center'})
+const previousUpdate=update
+update=function(){previousUpdate();coach()}
+coach()
+</script>

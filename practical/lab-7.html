@@ -1,0 +1,175 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Convex lens • Interactive lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#eff4f6;color:#163146;font:16px/1.5 system-ui;padding:14px}h1{font-size:clamp(22px,4vw,34px);margin:0}small,b{color:#006657}button{border:1px solid #b4c8ce;background:white;border-radius:9px;padding:9px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#006657;color:white}nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#scene{position:relative;aspect-ratio:1.56;background:#e2ebef;border-radius:14px;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none}#tags{position:absolute;inset:0;pointer-events:none}span{position:absolute;transform:translate(-50%,-50%);font-weight:650;background:#fffffff0;white-space:nowrap;padding:1px 5px;border-radius:4px;font-size:clamp(9px,1.55vw,16px)}article{background:white;padding:16px 22px;border-radius:12px;margin:14px 0}h2{font-size:19px;margin:0 0 8px}p{margin:7px 0}ol{padding-left:20px}li{margin-bottom:6px}table{width:100%;border-collapse:collapse;text-align:center}th,td{padding:5px;border-bottom:1px solid #ccdadd}th{background:#163146;color:white}#read{color:#006657;font-weight:650}input{width:50%;vertical-align:middle} @media print{body{background:white;font-size:14px;padding:0}#scene{aspect-ratio:1.65}nav,.hide{display:none}article{padding:5px;margin:10px 0}.next{break-before:page}span{font-size:12px}h1{font-size:26px}}
+ 
+body{max-width:1000px}button{padding:8px 10px;min-height:38px}button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}section{min-width:0}article{margin:8px 0;padding:13px}#meter{display:block;width:100%;height:110px}#needle{transition:transform .13s ease-out;transform-origin:150px 104px}
+#status{text-align:center;font-weight:700;color:#a13d1d}#plugs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#plugs button{background:#233c50;color:white;font-size:13px;padding:3px}#plugs button[aria-pressed=true]{background:#ffe1a1;color:#603b0b;border-color:#d19017}
+#plugs button:before{content:'● ';color:#f3c16b}#plugs button[aria-pressed=true]:before{content:'○ ';color:#603b0b}#pos{width:100%;accent-color:#007466}#board{display:flex;align-items:center;gap:5px;justify-content:space-between}#board input{flex:1;min-width:20px}#at,#total{font-weight:700;float:right}#read,small{font-size:13px}#log{font-size:14px}details{margin:14px 0}summary{cursor:pointer;color:#006657;font-weight:700}#mode{margin:7px 0}#mode button{flex:1}#save{background:#163146;color:white}#key[aria-pressed=true]{background:#a23d21}nav{margin:7px 0} #scene{margin-top:8px}
+@media(max-width:720px){body{padding:8px}main{display:block}#mode button{padding:5px;font-size:12px}article{padding:9px}#meter{height:82px}#scene{max-height:265px}button{min-height:34px;padding:6px 8px;font-size:13px}#read{margin:3px 0}nav{gap:4px}#plugs button{min-height:35px}#log{font-size:12px}span{font-size:9px;padding:1px 2px}}
+
+input[type=range]{width:100%;accent-color:#007566}output{float:right;font-weight:bold}#value{font-size:22px;color:#006657;text-align:center}#meter{height:115px}#tip{min-height:46px;font-size:15px}#scene{margin-top:0}#buttons button{flex:1}#buttons{flex-wrap:nowrap}small{display:block}main{grid-template-columns:1.25fr 1fr} @media(max-width:720px){main{display:block}#meter{height:77px}#tip{min-height:0}}
+</style><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 18px;font:600 14px system-ui"><a style="color:#006655" href="index.html#exp7">← All experiments</a><a style="color:#006655" href="notes-7.pdf">Revision PDF ↗</a></div>
+
+<style>#go{background:#006657;color:white}#guide{border-left:4px solid #008674}#status{text-align:left;font-size:14px}#plot{width:100%;max-width:430px;display:block;margin:auto}#eyeview{width:100%;height:80px}#scene{aspect-ratio:1.9}#bench{align-items:start}summary{cursor:pointer}#panel{font-size:14px}#panel p{margin:4px 0}#panel nav{margin:5px 0}#guide p{min-height:3em}#guide h2{margin:2px 0} @media(max-width:720px){#scene{aspect-ratio:1.75}#guide p{font-size:15px}}
+</style><small>PHYSICS &nbsp; / &nbsp; PRACTICAL 07</small><h1>Focal length of a convex lens</h1>
+<article id="guide"><small id="stage"></small><h2 id="title"></h2><div id="pics" style="max-width:500px;margin:auto"><svg id="look" viewBox="5 860 580 386" width="100%" style="display:none;border-radius:9px;margin-bottom:6px"><image width="1199" height="1312" href="photo-7.png"/></svg><svg id="photo" viewBox="4 55 592 357" width="100%" style="display:block;border-radius:9px"><image width="1199" height="1312" href="photo-7.png"/></svg><small id="cap"></small></div><p id="instruction"></p><nav><button id="back">Back</button><button id="go">Next step</button><button id="start">Review setup</button></nav></article>
+<details><summary>See all six steps together</summary><img alt="Convex lens setup in six steps" style="width:100%" src="photo-7.png"></details><main id="bench"><section>
+<div id="scene"><canvas id="view"></canvas><div id="tags"></div></div>
+<nav><button id="reset">Reset view</button><button id="labels">Labels</button><button id="ray">Rays</button></nav>
+<small>Drag to rotate. Orange marks the object, green the image pin. The blue rays meet at the real inverted image. The lens stays at 50 cm.</small>
+<article><b>View from the image side</b>
+<svg id="eyeview" viewBox="0 0 300 88"><path d="M0 44H300" stroke="#c0d4dd"/><path d="M150 4V44" stroke="#1769b2" stroke-width="4"/><path id="tipPin" stroke="#008674" stroke-width="4"/><circle cx="150" cy="44" r="4" fill="#1769b2"/></svg>
+<label>Move your eye left and right<input type="range" min="-100" max="100" id="eye" value="60"></label>
+<p id="status"></p><small>Blue image tip above, green pin tip below. This enlarged view illustrates relative movement.</small></article></section>
+<section id="panel"><article><output id="uval"></output><b>1 · Object distance</b><nav id="choices"></nav><p id="positions"></p>
+<hr><output id="vval"></output><b>2 · Image pin</b>
+<input id="pinpos" type="range" min="30" max="48" step="0.1" value="33" aria-label="Image pin distance">
+<nav><button id="less">−0.1 cm</button><button id="more">+0.1 cm</button><button id="align">Align tips</button></nav>
+<p id="coords"></p><button id="save">Record pair</button></article>
+<article><h2 id="count"></h2><table><thead><tr><th>No.</th><th>u (cm)</th><th>v (cm)</th></tr></thead><tbody id="rows"></tbody></table><nav><button id="undo">Undo last</button><button id="clear">Clear table</button></nav>
+<small>The practice lens has f = 19.4 cm. Simulated distances follow the thin-lens equation and can differ from your notebook.</small></article></section></main>
+<article id="graph"><h2>Plot v against u</h2><nav><button id="book">Notebook</button><button id="my">My readings</button><button id="line">45° line</button></nav>
+<svg id="plot" viewBox="0 0 374 362"></svg><p id="answer"></p><small>Dots show readings. The green curve is a thin-lens reference for f = 19.4 cm. The detailed view uses the same spacing on each axis. The diagonal continues to the origin beyond this view.</small></article>
+<article><h2>Notebook observations</h2><p>Rough focal length ≈ 20 cm. Twice that distance is 40 cm.</p><table><thead><tr><th>No.</th><th>u (cm)</th><th>v (cm)</th></tr></thead><tbody id="bookrows"></tbody></table>
+<h2>What to write on the answer sheet</h2><p><b>Aim</b> · Find the focal length of a convex lens by plotting image distance v against object distance u.</p>
+<p><b>Apparatus</b> · Optical bench, convex lens, two mounted pins and a screen.</p>
+<p><b>Ray diagram</b> · Draw the principal axis, mark F and 2F on both sides and place an upright object at 2F. Draw one ray parallel to the axis and refract it through the far focus. Draw a second ray straight through the optical centre. They meet at an inverted image of equal size at 2F.</p>
+<svg viewBox="0 0 360 146" style="width:100%;max-width:580px;display:block;margin:auto">
+<path d="M8 72H352" stroke="#19364a"/><path d="M180 8Q153 72 180 136Q207 72 180 8" stroke="#16798d" fill="#d7eff7"/>
+<path d="M40 72V32m-5 8 5-8 5 8" stroke="#ca5f13" stroke-width="3" fill="none"/><path d="M320 72V112m-5-8 5 8 5-8" stroke="#008674" stroke-width="3" fill="none"/>
+<path d="M40 32H180L320 112 40 32" stroke="#1769b2" stroke-width="1.6" fill="none"/>
+<g font-size="11" fill="#163146" text-anchor="middle"><text x="40" y="89">2F</text><text x="110" y="89">F</text><text x="180" y="89">O</text><text x="250" y="89">F</text><text x="320" y="65">2F</text><text x="40" y="20">Object</text><text x="320" y="129">Image</text></g></svg>
+<h2>Full procedure and calculation</h2><ol id="all"></ol>
+<p><b>Result</b> · From the notebook graph, the focal length of the given convex lens is approximately 19.4 cm. In the practical, substitute the result from your own graph.</p></article>
+<script>
+const $=id=>document.getElementById(id),cv=$('view'),g=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:true}),pr=g&&g.createProgram();if(g){
+function shader(type,src){let s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);g.attachShader(pr,s)}
+shader(g.VERTEX_SHADER,'attribute vec3 v,c; varying vec3 col; uniform mat3 rot; uniform vec2 scale; void main(){vec3 p=rot*v;gl_Position=vec4(p.xy*scale,p.z*.007,1.);col=c;}')
+shader(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}')
+g.linkProgram(pr);g.useProgram(pr);g.enable(g.DEPTH_TEST);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer())
+for(let [i,k] of ['v','c'].entries()){let a=g.getAttribLocation(pr,k);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,24,12*i)}
+ }else{$('scene').hidden=true;$('reset').hidden=true;$('labels').hidden=true}
+let data=[],tags=[],a=-.28,b=.35,F=false,d=40
+const add=(p,q)=>p.map((x,i)=>x+q[i]),mul=(p,k)=>p.map(x=>x*k),sub=(p,q)=>add(p,mul(q,-1)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u],unit=p=>mul(p,1/Math.hypot(...p)),{sin,cos}=Math
+function face(p,q,r,s,k){let n=unit(cross(sub(q,p),sub(r,p))),l=.58+.42*Math.abs(n[2]*.92-n[0]*.34+n[1]*.2),rgb=[16,8,0].map(i=>((k>>i)&255)*l/255);for(let v of [p,q,r,p,r,s])data.push(...v,...rgb)}
+function box(x,y,z,w,h,t,k){let p=Array.from({length:8},(_,i)=>[x+(i&1?w:-w)/2,y+(i&2?h:-h)/2,z+(i&4?t:0)]);for(let j of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])face(...j.map(i=>p[i]),k)}
+function rod(p,q,r,k){let v=unit(sub(q,p)),u=unit(cross(v,Math.abs(v[2])>.9?[1,0,0]:[0,0,1])),w=cross(v,u),off=i=>add(mul(u,r*cos(i*Math.PI/8)),mul(w,r*sin(i*Math.PI/8)))
+for(let i=0;i<16;i++){let j=off(i),h=off(i+1);face(add(p,j),add(p,h),add(q,h),add(q,j),k);for(let o of [p,q])face(o,add(o,j),add(o,h),o,k)}}
+let dark=0x243849,brass=0xf1bb61,red=0xe44130,blue=0x166fc9,green=0x008d76,metal=0xc7d4db
+function wire(k,...p){for(let i=1;i<p.length;i++)rod(p[i-1],p[i],.39,k)}
+function pin(x,y,z,k=dark){rod([x,y,z],[x,y,z+1.8],.96,k);rod([x,y,z+1.8],[x,y,z+2.1],.62,brass)}
+function label(x,y,z,t){let el=document.createElement('span');el.textContent=t;$('tags').append(el);tags.push([[x,y,z],el])}
+function draw(){if(!g)return;let W=cv.clientWidth,H=cv.clientHeight;cv.width=W*2;cv.height=H*2;g.viewport(0,0,W*2,H*2)
+let m=[cos(a),sin(a)*sin(b),sin(a)*cos(b),-sin(a),cos(a)*sin(b),cos(a)*cos(b),0,cos(b),-sin(b)],z=Math.min(W/120,H/(Math.abs(sin(a))*105+Math.abs(cos(a))*64+8))
+g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniformMatrix3fv(g.getUniformLocation(pr,'rot'),false,m);g.uniform2f(g.getUniformLocation(pr,'scale'),2*z/W,2*z/H);g.drawArrays(g.TRIANGLES,0,data.length/6)
+for(let [p,el] of tags){let f=i=>p.reduce((s,x,j)=>s+x*m[i+3*j],0)*z;el.style.left=W/2+f(0)+'px';el.style.top=H/2-f(1)+'px'}}
+
+
+
+
+let f=19.4,u=40,v=33,focus=0,matched=false,rows=[],step=0,book=true,line=true,rays=true
+const U=[40,36,38,42,44],notes=[[36,42.7],[38,40.2],[40,37.6],[42,36.6],[44,35]]
+function scene(){
+if(!g)return
+data=[];tags=[];$('tags').replaceChildren()
+box(0,0,-17,104,10,2,dark);box(0,-4,-15,100,2,.4,0xfce8b6)
+for(let x=-50;x<=50;x++)box(x,-4,-14.6,.12,x%5?.8:2,.12,dark)
+for(let x of [-46,46])box(x,0,-20,7,15,3,dark)
+function stand(x,k){box(x,0,-14.5,4,7,2,k);rod([x,0,-13],[x,0,-9],.6,metal)}
+stand(0,blue);stand(-u,0xc95e14);stand(v,green)
+rod([-u,0,-10],[-u,0,5],.35,0xcc641c)
+let h=-5*focus/u
+rod([v,0,-10],[v,0,h],.38,green)
+for(let i=0;i<48;i++){
+let p=t=>[0,10*cos(t*Math.PI/24),10*sin(t*Math.PI/24)]
+rod(p(i),p(i+1),.53,dark)
+for(let s of [-1,1]){let m=t=>[s*1.7,6*cos(t*Math.PI/24),6*sin(t*Math.PI/24)];face(p(i),p(i+1),m(i+1),m(i),0x95dce9);face(m(i),m(i+1),[s*2.3,0,0],[s*2.3,0,0],0x9edfed)}}
+if(rays){
+let z=[focus,0,h]
+wire(blue,[-u,0,5],[0,0,5],z);rod([-u,0,5],z,.22,blue)
+rod([focus,0,0],z,.17,0xb94940)
+}
+label(-u,0,10,'Object');label(0,0,15,'Convex lens');label(v,0,7,'Image pin')
+for(let x of [-u,0,v])label(x,0,-23,(50+x).toFixed(1)+' cm')
+g.bufferData(g.ARRAY_BUFFER,new Float32Array(data),g.STATIC_DRAW);draw()}
+const steps=[
+['Find a rough focal length','Focus a distant tree or building on a screen. Move the screen until the inverted image is sharp. Measure the lens-to-screen distance. Your rough value is 20 cm, so 2f ≈ 40 cm.'],
+['Set up the bench','Fix the lens upright at the 50 cm mark in this example. Align the holders along one straight line. Place the object pin on the left and the second pin on the right. Remove the screen for the pin method.'],
+['Start at twice the rough focal length','Place the object pin 40 cm to the left of the lens, at the 10 cm mark. Its tip should be slightly above the principal axis. Look from the image-pin side towards the lens.'],
+['Find the inverted image','Look from behind the right pin, towards the lens. Adjust the second pin’s height so its tip meets the inverted image tip. Move the pin along the bench. In the model, slide Image pin or tap Align tips.'],
+['Check for no parallax','Move your eye sideways. If the image and pin tips shift relative to one another, move the image pin and try again. At coincidence they stay together as you move your eye.'],
+['Enter the readings','Subtract the lens position from each pin position. Example: u = 10 − 50 = −40 cm. If the image pin is at 87.6 cm, v = 87.6 − 50 = +37.6 cm. Enter signed distances, not the bench marks.'],
+['Repeat for five pairs','Use two object distances between f and 2f (36 and 38 cm), one near 2f (40 cm) and two beyond it (42 and 44 cm). Keep the lens fixed and remove parallax each time.'],
+['Draw the graph','Put the origin at bottom right. Mark negative u to the left and positive v upwards. Use the same scale on both axes, for example 1 cm = 4 cm. Plot all five points and draw a smooth curve.'],
+['Draw the diagonal','Draw a 45° line from the origin towards the upper left. Where it meets the curve, drop perpendiculars to both axes. Here |u| = v = 2f. Read the two positive lengths.'],
+['Calculate and write the result','Your notebook uses 38.1 and 39.5 cm. Mean 2f = (38.1 + 39.5) ÷ 2 = 38.8 cm. Divide again by 2 to get f = 19.4 cm. Ideally the two projections are equal.']]
+function guide(){
+$('look').style.display=step===4?'block':'none';const shots=['5 56 590 355','618 56 574 355','5 484 582 300','606 484 587 300','5 860 580 386','606 860 586 386']
+let shot=step===7?(matched?5:3):[0,1,2,3,5,5,3][step]
+$('pics').hidden=shot===undefined
+if(shot!==undefined){
+$('photo').setAttribute('viewBox',shots[shot])
+$('cap').textContent='AI illustration · '+['Measure the gap from lens to screen when the image is sharp.','Use the 50 cm mark as an example.','Object pin on the left.','Move the right pin along the rail.','Look from behind the right pin towards the lens.','Upper tip = inverted image. Lower tip = actual pin.'][shot]+' Read distances on your own bench.'}
+
+let go=$('go'),missing=U.find(n=>!rows.some(r=>r[0]===n))
+function tell(t,p,name,fn){$('title').textContent=t;$('instruction').textContent=p;go.textContent=name;go.onclick=fn}
+$('stage').textContent='STEP '+(step+1)+' / 11   ·   '+rows.length+' of 5 readings'
+$('back').disabled=step===0
+if(step===7){
+if(!missing)return tell('All five readings are in','Compare your simulated readings with the photographed ones below.','Draw graph',()=>{step++;book=false;update();$('graph').scrollIntoView()})
+if(u!==missing)return tell('Set the object distance','Place the object '+missing+' cm left of the lens at mark '+(50-missing)+' cm.','Set '+missing+' cm',()=>choose(missing))
+if(!matched)return tell('Remove parallax','Adjust the image pin and move the eye slider. Watch the green and blue tips. Use the button to demonstrate coincidence.','Align tips',align)
+if(!checked)return tell('Test the alignment','Move the eye slider from side to side. The two tips should stay together.','Demonstrate eye movement',sweep)
+return tell('Record this row','Write u = −'+u+' cm and v = +'+v.toFixed(1)+' cm. The pin marks are '+(50-u)+' cm and '+(50+v).toFixed(1)+' cm.','Record pair',save)
+}
+let k=step>7?step-1:step
+tell(...steps[k],step===10?'See graph and result':step===6?'Start the five trials':'Next step →',()=>{if(step===10)return $('graph').scrollIntoView();step++;if(step===7)choose(40);else update()})}
+function table(arr){return arr.map(([a,b],i)=>'<tr><td>'+(i+1)+'</td><td>−'+a+'</td><td>'+b.toFixed(1)+'</td></tr>').join('')}
+function graph(){
+let x=a=>322-17*(a-30),y=b=>302-17*(b-30),q=''
+for(let n=30;n<=46;n++){q+='<path stroke="#d5e4e8" d="M'+x(n)+' 30V302M50 '+y(n)+'H322"/>';if(n%2===0)q+='<g fill="#163146" text-anchor="middle" font-size="11"><text x="'+x(n)+'" y="319">−'+n+'</text><text x="340" y="'+(y(n)+4)+'">'+n+'</text></g>'}
+q+='<text x="290" y="17">v (cm)</text><text x="148" y="346">u (cm)</text><path stroke="#163146" d="M50 302H322V30"/>'
+let pts=[]
+for(let n=33.6;n<=46;n+=.1)pts.push(x(n)+','+y(n*f/(n-f)))
+q+='<polyline points="'+pts.join(' ')+'" stroke="#007965" stroke-width="2.5" fill="none"/>'
+if(line)q+='<path d="M50 30L322 302" stroke="#ba5516" stroke-width="2"/><path d="M'+x(38.8)+' 302V'+y(38.8)+'H322" fill="none" stroke="#ba5516" stroke-dasharray="5 3"/><circle cx="'+x(38.8)+'" cy="'+y(38.8)+'" r="7" fill="none" stroke="#ba5516"/><text x="95" y="126" fill="#98400b">2f ≈ 38.8</text>'
+for(let [a,b] of book?notes:rows)q+='<circle cx="'+x(a)+'" cy="'+y(b)+'" r="4" fill="#2047a5"/>'
+$('plot').innerHTML=q;$('answer').textContent=book?steps[9][1]:'The reference curve crosses v = −u at (−38.8, 38.8) cm. Half of 38.8 cm gives 19.4 cm.'
+for(let [id,v] of [['book',book],['my',!book],['line',line]])$(id).setAttribute('aria-pressed',v)}
+let checked=false
+function eye(){
+let shift=Number($('eye').value)*Math.tanh((v-focus)*.55)
+if(matched)shift=0
+$('tipPin').setAttribute('d','M'+(150+shift)+' 84V44')
+$('status').textContent=matched?'Tips aligned · no relative movement':v<focus?'Move the image pin farther from the lens.':'Move the image pin closer to the lens.'}
+function sweep(){checked=true;update();let n=0;let timer=setInterval(()=>{$('eye').value=90*Math.sin(n*Math.PI/16);eye();if(++n>32)clearInterval(timer)},35)}
+function update(){
+focus=f*u/(u-f);matched=v===+focus.toFixed(1)
+$('pinpos').value=v;$('uval').textContent='u = −'+u+' cm';$('vval').textContent='v = '+v.toFixed(1)+' cm'
+$('positions').textContent='Object mark '+(50-u)+' cm · Lens mark 50 cm'
+$('coords').textContent='Image pin mark '+(50+v).toFixed(1)+' cm'
+$('save').disabled=!matched||!checked||rows.some(r=>r[0]===u)
+$('rows').innerHTML=table(rows);$('count').textContent='Practice · '+rows.length+' / 5'
+U.forEach((n,i)=>$('choices').children[i].setAttribute('aria-pressed',n===u))
+eye();scene();graph();guide()}
+function choose(n){u=n;checked=false;v=33;$('eye').value=60;update()}
+function move(w){v=+Math.max(30,Math.min(48,w)).toFixed(1);checked=false;update()}
+function align(){move(focus)}
+function save(){if(!$('save').disabled){rows.push([u,v]);book=false;update()}}
+for(let n of U){let el=document.createElement('button');el.textContent=n+' cm';el.onclick=()=>choose(n);$('choices').append(el)}
+$('all').innerHTML=steps.map(([a,b])=>'<li><b>'+a+'</b> · '+b+'</li>').join('')
+$('bookrows').innerHTML=table(notes)
+$('back').onclick=()=>{step=Math.max(0,step-1);update()}
+$('start').onclick=()=>{step=0;choose(40)}
+$('pinpos').oninput=e=>move(+e.target.value)
+$('less').onclick=()=>move(v-.1);$('more').onclick=()=>move(v+.1)
+$('eye').oninput=()=>{if(matched&&Math.abs(+$('eye').value)>20)checked=true;update()}
+$('save').onclick=save;$('align').onclick=align
+$('undo').onclick=()=>{rows.pop();step=7;update()};$('clear').onclick=()=>{rows=[];step=7;choose(40)}
+$('ray').onclick=()=>{rays=!rays;update()}
+$('book').onclick=()=>{book=true;graph()};$('my').onclick=()=>{book=false;graph()};$('line').onclick=()=>{line=!line;graph()}
+$('reset').onclick=()=>{a=-.28;b=.35;draw()}
+$('labels').onclick=()=>{$('tags').hidden=!$('tags').hidden;update()}
+cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){a+=e.movementX*.009;b=Math.min(1.55,Math.max(.28,b+e.movementY*.009));draw()}};window.onresize=draw;update()
+</script>

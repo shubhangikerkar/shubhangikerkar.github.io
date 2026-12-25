@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Resistance per unit length</title>
+<style>body{background:#eff4f6;color:#183345;font:16px/1.5 system-ui;margin:auto;max-width:920px;padding:14px}h1{font-size:26px}article{border-radius:16px;background:white;padding:18px;margin:12px 0}img,svg,input{width:100%;accent-color:#007465}button{padding:11px 13px;border-radius:10px;border:0;background:#006857;color:white;font:inherit;margin:4px}button:disabled{opacity:.4}output{display:block;background:#153347;color:#83f5cf;text-align:center;font:bold 22px monospace;padding:13px;border-radius:10px}table{width:100%;text-align:center}td,th{padding:5px;border-bottom:1px solid #cad9db}main{display:grid;grid-template-columns:1fr 1fr;gap:12px}h2{font-size:18px}li{margin-bottom:9px}@media(max-width:700px){main{display:block}}</style><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 18px;font:600 14px system-ui"><a style="color:#006655" href="index.html#exp1">← All experiments</a><a style="color:#006655" href="notes-1.pdf">Revision PDF ↗</a></div>
+<small>PHYSICS / PRACTICAL 01</small><h1>Resistance per unit length</h1>
+<main><section><article><img src="circuit.png" alt="Seven connections for a series circuit and a millivoltmeter across the test wire"><h2>1 · Connect with the key open</h2><ol><li>Battery + to milliammeter +.</li><li>Milliammeter − to wire end A.</li><li>End B to the rheostat slider terminal.</li><li>One fixed rheostat end to the key. Leave the other free.</li><li>Key to battery −.</li><li>Millivoltmeter + to A.</li><li>Millivoltmeter − to B.</li></ol></article>
+<article><h2>2 · Take five readings</h2><p>Wire length = 200 cm. Find the least count of each meter by dividing the difference between labelled marks by the number of small intervals between them.</p><p>Start at maximum rheostat resistance. Close the key. Record both meters together. Open the key between readings and reduce the resistance for the next pair.</p>
+<output id="meter"></output><button id="switcher"></button><button id="record">Record pair</button><p id="advice"></p><label>Rheostat · higher resistance to the right<input id="r" type="range" min="6" max="86" step="1" value="86"></label><small>Ideal practice circuit with a 1 V cell and a 14 Ω wire.</small></article></section>
+<section><article><h2>3 · Plot V against I</h2><table><thead><tr><th>No.</th><th>I (mA)</th><th>V (mV)</th></tr></thead><tbody id="rows"></tbody></table><svg id="chart" viewBox="0 0 330 287"></svg><button id="clear">Reset</button><button id="example">Load example</button>
+<p id="answer"></p><p>Draw one straight best-fit line. Choose two well-separated points on it. Divide the rise in mV by the run in mA to find resistance in Ω, then divide by the wire length in cm.</p><b>Worked example</b><p>R = (700 − 140) / (50 − 10) = 14 Ω. Resistance per unit length = 14 / 200 = 0.070 Ω/cm.</p><p>Your notebook uses a separate slope of 10.05 Ω. That gives 0.05025 Ω/cm. Use the slope from your own experiment.</p></article></section></main>
+<script>
+const el=id=>document.getElementById(id);let closed=false,pairs=[]
+function update(){
+const i=1000/(14+Number(el('r').value)),v=i*14
+el('meter').textContent=closed?i.toFixed(2)+' mA   '+v.toFixed(1)+' mV':'0 mA   0 mV'
+el('switcher').textContent=closed?'Open key':'Close key'
+el('record').disabled=!closed||pairs.includes(i)
+el('advice').textContent=closed?'Read both meters. Record once per setting.':'Set the resistance, then close the key.'
+el('rows').innerHTML=pairs.map((x,n)=>'<tr><td>'+(n+1)+'</td><td>'+x.toFixed(2)+'</td><td>'+(14*x).toFixed(1)+'</td></tr>').join('')
+let g='<text x="4" y="15">V (mV)</text><text x="255" y="284">I (mA)</text>'
+for(let n=0;n<=5;n++)g+='<path stroke="#c2d5d6" d="M'+(45+n*53)+' 25V245 M45 '+(245-44*n)+'H310"/><text x="'+(40+53*n)+'" y="263">'+10*n+'</text><text x="6" y="'+(250-44*n)+'">'+140*n+'</text>'
+if(pairs.length>=2)g+='<path stroke="#007465" stroke-width="2" d="M45 245L310 25"/>'
+el('chart').innerHTML=g+pairs.map(x=>'<circle fill="#ba4c21" r="4" cx="'+(45+5.3*x)+'" cy="'+(245-4.4*x)+'"/>').join('')
+el('answer').textContent=pairs.length<5?pairs.length+' / 5 pairs recorded':'Slope = 14 Ω · Result = 0.070 Ω/cm'
+}
+el('switcher').onclick=()=>{closed=!closed;update()};el('r').oninput=update
+el('record').onclick=()=>{pairs.push(1000/(14+Number(el('r').value)));closed=false;update()}
+el('example').onclick=()=>{pairs=[10,20,30,40,50];closed=false;update()}
+el('clear').onclick=()=>{pairs=[];closed=false;el('r').value=86;update()};update()
+</script>

@@ -1,0 +1,148 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Concave mirror • Interactive lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#eff4f6;color:#163146;font:16px/1.5 system-ui;padding:14px}h1{font-size:clamp(22px,4vw,34px);margin:0}small,b{color:#006657}button{border:1px solid #b4c8ce;background:white;border-radius:9px;padding:9px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#006657;color:white}nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#scene{position:relative;aspect-ratio:1.56;background:#e2ebef;border-radius:14px;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none}#tags{position:absolute;inset:0;pointer-events:none}span{position:absolute;transform:translate(-50%,-50%);font-weight:650;background:#fffffff0;white-space:nowrap;padding:1px 5px;border-radius:4px;font-size:clamp(9px,1.55vw,16px)}article{background:white;padding:16px 22px;border-radius:12px;margin:14px 0}h2{font-size:19px;margin:0 0 8px}p{margin:7px 0}ol{padding-left:20px}li{margin-bottom:6px}table{width:100%;border-collapse:collapse;text-align:center}th,td{padding:5px;border-bottom:1px solid #ccdadd}th{background:#163146;color:white}#read{color:#006657;font-weight:650}input{width:50%;vertical-align:middle} @media print{body{background:white;font-size:14px;padding:0}#scene{aspect-ratio:1.65}nav,.hide{display:none}article{padding:5px;margin:10px 0}.next{break-before:page}span{font-size:12px}h1{font-size:26px}}
+ 
+body{max-width:1000px}button{padding:8px 10px;min-height:38px}button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}section{min-width:0}article{margin:8px 0;padding:13px}#meter{display:block;width:100%;height:110px}#needle{transition:transform .13s ease-out;transform-origin:150px 104px}
+#status{text-align:center;font-weight:700;color:#a13d1d}#plugs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#plugs button{background:#233c50;color:white;font-size:13px;padding:3px}#plugs button[aria-pressed=true]{background:#ffe1a1;color:#603b0b;border-color:#d19017}
+#plugs button:before{content:'● ';color:#f3c16b}#plugs button[aria-pressed=true]:before{content:'○ ';color:#603b0b}#pos{width:100%;accent-color:#007466}#board{display:flex;align-items:center;gap:5px;justify-content:space-between}#board input{flex:1;min-width:20px}#at,#total{font-weight:700;float:right}#read,small{font-size:13px}#log{font-size:14px}details{margin:14px 0}summary{cursor:pointer;color:#006657;font-weight:700}#mode{margin:7px 0}#mode button{flex:1}#save{background:#163146;color:white}#key[aria-pressed=true]{background:#a23d21}nav{margin:7px 0} #scene{margin-top:8px}
+@media(max-width:720px){body{padding:8px}main{display:block}#mode button{padding:5px;font-size:12px}article{padding:9px}#meter{height:82px}#scene{max-height:265px}button{min-height:34px;padding:6px 8px;font-size:13px}#read{margin:3px 0}nav{gap:4px}#plugs button{min-height:35px}#log{font-size:12px}span{font-size:9px;padding:1px 2px}}
+
+input[type=range]{width:100%;accent-color:#007566}output{float:right;font-weight:bold}#value{font-size:22px;color:#006657;text-align:center}#meter{height:115px}#tip{min-height:46px;font-size:15px}#scene{margin-top:0}#buttons button{flex:1}#buttons{flex-wrap:nowrap}small{display:block}main{grid-template-columns:1.25fr 1fr} @media(max-width:720px){main{display:block}#meter{height:77px}#tip{min-height:0}}
+</style><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 18px;font:600 14px system-ui"><a style="color:#006655" href="index.html#exp9">← All experiments</a><a style="color:#006655" href="notes-9.pdf">Revision PDF ↗</a></div>
+
+<style>#go{background:#006657;color:white}#guide{border-left:4px solid #008674}#status{text-align:left;font-size:14px}#plot{width:100%;max-width:430px;display:block;margin:auto}#eyeview{width:100%;height:80px}#scene{aspect-ratio:1.9}#bench{align-items:start}summary{cursor:pointer}#panel{font-size:14px}#panel p{margin:4px 0}#panel nav{margin:5px 0}#guide p{min-height:3em}#guide h2{margin:2px 0} @media(max-width:720px){#scene{aspect-ratio:1.75}#guide p{font-size:15px}}
+</style>
+<style>#guide{margin:8px 0}#guide p{min-height:0}#scene{aspect-ratio:2}#photo{width:100%;display:block;border-radius:10px}#go{font-weight:bold}#readout{font-weight:bold;color:#006657}#eyeview{height:70px}#status{font-weight:500}#detail{background:#e3f3ed;padding:10px;border-radius:8px}#bench{grid-template-columns:1fr 1fr}button:disabled{opacity:.45}summary{cursor:pointer}#guide h2{font-size:19px}#panel{font-size:15px}article{margin:8px 0}</style>
+
+<style>img{width:100%;border-radius:10px}#scene{aspect-ratio:1.95}#zoom{width:38%}#reading{font-weight:bold;color:#006657}#guide{border-left:5px solid #006657}#panel{font-size:15px}#status{text-align:left}</style>
+<small>CLASS XII · EXPERIMENT 09</small><h1>Focal length of a concave mirror</h1>
+<nav><button id="manual">Manual procedure</button><button id="replay">Notebook readings</button></nav>
+<article id="guide"><small id="stage"></small><h2 id="title"></h2><p id="instruction"></p><p id="reading"></p>
+<nav><button id="back">Back</button><button id="go"></button><button id="restart">Restart</button></nav></article>
+<main id="bench"><section><div id="scene"><canvas id="view"></canvas><div id="tags"></div></div>
+<nav><button id="reset">Reset view</button><button id="labels">Labels</button><button id="ray">Rays</button></nav>
+<label>Zoom <input id="zoom" type="range" min=".75" max="2" step=".05" value="1"></label> · Drag to rotate
+<article><b id="which"></b><input id="pos" type="range" min="5" max="65" step=".1" aria-label="Pin scale mark">
+<nav><button id="minus">−0.1 cm</button><button id="plus">+0.1 cm</button><button id="align">Align pin</button></nav>
+<svg id="eyeview" viewBox="0 0 300 88"><path id="ref" stroke="#1769b2" stroke-width="4"/><path d="M150 84V44" stroke="#008674" stroke-width="4"/></svg>
+<label>Move your eye sideways<input type="range" min="-100" max="100" id="eye" value="70"></label>
+<p id="status"></p><small>Blue = inverted image. Green = real pin. Watch for relative movement, even if the tips appear to touch.</small></article></section>
+<section id="panel"><article><b>What the two tips should look like</b>
+<img alt="Pin and inverted image meeting tip to tip" src="photo-9.png"><small>AI illustration · View from the pin side</small></article>
+<article><h2 id="count"></h2><table><thead><tr><th>No.</th><th>u</th><th>v</th><th>f</th></tr></thead><tbody id="rows"></tbody></table><p id="mean"></p>
+<small>All lengths in cm. Changing modes starts a new table. The model illustrates alignment using a 20 cm mirror or replays the photographed pairs.</small></article></section></main>
+<article id="notes"><h2>What to write in the exam</h2>
+<p><b>Aim</b> · To determine the focal length of a concave mirror.</p>
+<p><b>Apparatus</b> · Optical bench, concave mirror and two mounted pins.</p>
+<h2>Ray diagram at the centre of curvature</h2>
+<svg viewBox="0 0 400 164" width="100%"><path d="M15 80H377" stroke="#748695" stroke-dasharray="3 3"/><path d="M338 8 Q372 80 338 152" stroke="#183146" stroke-width="3" fill="none"/>
+<path d="M55 45H351L55 115 355 80Z" fill="none" stroke="#116b8d" stroke-width="1.7"/>
+<path d="M55 80V45m-5 7 5-7 5 7M55 80V115m-5-7 5 7 5-7" stroke="#b45110" stroke-width="2" fill="none"/>
+<g fill="#163146" font-size="13"><text x="46" y="36">O</text><text x="47" y="133">I</text><text x="39" y="84">C</text><text x="200" y="96">F</text><text x="365" y="84">P</text><text x="352" y="19">M</text><text x="174" y="48">→</text><text x="174" y="62">→</text><text x="230" y="76">←</text><text x="230" y="97">←</text></g></svg>
+<p>Draw the object at C. A ray parallel to the axis returns through F. A ray to the pole P reflects at the same angle to the axis. Their intersection gives an inverted image of equal size at C.</p>
+<h2>Procedure</h2><ol id="all"></ol>
+<p>Rough focal length = 20 cm. Your sheet gives R₁ = R₂ = R₃ = 40 cm. Mean R = 40 cm.</p>
+<h2>Recalculated notebook table · cm</h2><table><thead><tr><th>No.</th><th>u</th><th>v</th><th>f</th></tr></thead><tbody id="book"></tbody></table>
+<p>Both pins are in front of the mirror. Enter negative u and v. Use f = uv / (u + v).</p>
+<p>Row 3 gives (−32 × −56) / (−32 − 56) = 1792 / (−88) = −20.36 cm. The written −17.23 cm is inconsistent with those distances.</p>
+<p><b>Result</b> · Averaging the five unrounded values gives −20.11 cm. The focal length has magnitude 20.11 cm. The negative sign follows the Cartesian convention. The photographed result −19.48 cm uses the incorrect row. No graph is required.</p>
+<p>The printed method places O beyond C and I between C and F. The notebook uses the reciprocal arrangement. Swapping u and v gives the same f.</p></article>
+<script>
+const $=id=>document.getElementById(id),cv=$('view'),g=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:true}),pr=g&&g.createProgram();if(g){
+function shader(type,src){let s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);g.attachShader(pr,s)}
+shader(g.VERTEX_SHADER,'attribute vec3 v,c; varying vec3 col; uniform mat3 rot; uniform vec2 scale; void main(){vec3 p=rot*v;gl_Position=vec4(p.xy*scale,p.z*.007,1.);col=c;}')
+shader(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}')
+g.linkProgram(pr);g.useProgram(pr);g.enable(g.DEPTH_TEST);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer())
+for(let [i,k] of ['v','c'].entries()){let a=g.getAttribLocation(pr,k);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,24,12*i)}
+ }else{$('scene').innerHTML='Open this file in a WebGL browser to see the model.'}
+let data=[],tags=[],a=-.28,b=.35,F=false,d=40
+const add=(p,q)=>p.map((x,i)=>x+q[i]),mul=(p,k)=>p.map(x=>x*k),sub=(p,q)=>add(p,mul(q,-1)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u],unit=p=>mul(p,1/Math.hypot(...p)),{sin,cos}=Math
+function face(p,q,r,s,k){let n=unit(cross(sub(q,p),sub(r,p))),l=.58+.42*Math.abs(n[2]*.92-n[0]*.34+n[1]*.2),rgb=[16,8,0].map(i=>((k>>i)&255)*l/255);for(let v of [p,q,r,p,r,s])data.push(...v,...rgb)}
+function box(x,y,z,w,h,t,k){let p=Array.from({length:8},(_,i)=>[x+(i&1?w:-w)/2,y+(i&2?h:-h)/2,z+(i&4?t:0)]);for(let j of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])face(...j.map(i=>p[i]),k)}
+function rod(p,q,r,k){let v=unit(sub(q,p)),u=unit(cross(v,Math.abs(v[2])>.9?[1,0,0]:[0,0,1])),w=cross(v,u),off=i=>add(mul(u,r*cos(i*Math.PI/8)),mul(w,r*sin(i*Math.PI/8)))
+for(let i=0;i<16;i++){let j=off(i),h=off(i+1);face(add(p,j),add(p,h),add(q,h),add(q,j),k);for(let o of [p,q])face(o,add(o,j),add(o,h),o,k)}}
+let dark=0x243849,brass=0xf1bb61,red=0xe44130,blue=0x166fc9,green=0x008d76,metal=0xc7d4db
+function wire(k,...p){for(let i=1;i<p.length;i++)rod(p[i-1],p[i],.39,k)}
+function unusedPin(x,y,z,k=dark){rod([x,y,z],[x,y,z+1.8],.96,k);rod([x,y,z+1.8],[x,y,z+2.1],.62,brass)}
+function label(x,y,z,t){let el=document.createElement('span');el.textContent=t;$('tags').append(el);tags.push([[x,y,z],el])}
+function draw(){if(!g)return;let W=cv.clientWidth,H=cv.clientHeight;cv.width=W*2;cv.height=H*2;g.viewport(0,0,W*2,H*2)
+let m=[cos(a),sin(a)*sin(b),sin(a)*cos(b),-sin(a),cos(a)*sin(b),cos(a)*cos(b),0,cos(b),-sin(b)],z=zoom*Math.min(W/120,H/(Math.abs(sin(a))*105+Math.abs(cos(a))*64+8))
+g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniformMatrix3fv(g.getUniformLocation(pr,'rot'),false,m);g.uniform2f(g.getUniformLocation(pr,'scale'),2*z/W,2*z/H);g.drawArrays(g.TRIANGLES,0,data.length/6)
+for(let [p,el] of tags){let f=i=>p.reduce((s,x,j)=>s+x*m[i+3*j],0)*z;el.style.left=W/2+f(0)+'px';el.style.top=H/2-f(1)+'px'}}
+
+
+
+
+
+
+
+let mode=false,zoom=1,parts=[],rays=true,step=0,rows=[],pin=44,goal=40,ok=false,tested=false
+function part(name){parts.push([name,data.length/6])}
+const notes=[[36,46.4],[34,47.4],[32,56],[30,61.6],[28,69.5]],practice=[46,50,54,58,62].map(n=>[n,+(20*n/(n-20)).toFixed(1)])
+const f=(u,v)=>-u*v/(u+v),fix=n=>n.toFixed(1)
+const guide=[
+['Estimate the focal length','Face the hollow side towards a distant tree or building. Move a small white card in front of the mirror until the inverted image is sharp. Measure from the pole to the card. The notebook gives about 20 cm.'],
+['Mount the mirror and one pin','Remove the card. Fix the mirror at 80 cm in this example, facing left. Begin with one pin about 2f = 40 cm in front of the mirror. Align its tip near the principal axis.'],
+['Locate C with one pin','Look from the left towards the mirror. Move the pin until the inverted image tip and actual tip coincide. Move your eye sideways. Adjust until they stay together.'],
+['Write the radius','Measure the pin-to-pole separation. Repeat the alignment three times. Enter R₁, R₂ and R₃, then divide their sum by 3. Your example gives 80 − 40 = 40 cm each time.'],
+['Place both pins','Keep both pins on the reflecting side. In the printed procedure set the object farther than 40 cm from the pole and place the image pin between 20 and 40 cm from it.'],
+['Remove parallax again','Keep O fixed. Slide only I. Adjust its height until the image and pin meet tip to tip. Shift your eye sideways and adjust I until the tips stay together.'],
+['Enter one row','Subtract the mirror pole reading from each pin mark. Write the signed distances in the u and v columns. In the last column calculate f = uv / (u + v).'],
+['Repeat and average','Increase the object distance for each new trial. Record five pairs, calculate each f and divide their sum by 5. No graph is required.']]
+function scene(m){
+if(!g)return
+data=[];tags=[];parts=[];part('Optical bench');$('tags').replaceChildren()
+box(0,0,-17,104,10,2,dark);box(0,-4,-15,100,2,.4,0xfce8b6)
+for(let x=-50;x<=50;x++)box(x,-4,-14.6,.12,x%5?.8:2,.12,dark)
+for(let x of [-46,46])box(x,0,-20,7,15,3,dark)
+function stand(x,k){box(x,0,-14.5,4,7,2,k);rod([x,0,-13],[x,0,-8],.6,metal)}
+
+let two=step>=4,o=two?30-m:pin-50,r=pin-50
+part('Concave mirror');stand(30,blue)
+for(let i=0;i<48;i++){
+let p=(t,k)=>[30-k*k/80,k*cos(t*Math.PI/24),k*sin(t*Math.PI/24)]
+rod(p(i,9),p(i+1,9),.55,dark)
+for(let k=0;k<9;k++)face(p(i,k+1),p(i+1,k+1),p(i+1,k),p(i,k),k%2?0xabc6d9:0xbad2df)}
+part('Object pin');stand(o,0xcc641c);rod([o,0,-10],[o,0,two?3:0],.35,0xcc641c)
+label(30,0,14,'Mirror');label(30,0,-21,'80 cm');label(o,0,10,'O');label(o,0,-23,fix(50+o))
+if(two){
+part('Image pin');stand(r,green);rod([r,0,-10],[r,0,-3*(80-goal)/m],.35,green);label(r,0,1,'I');label(r,0,-17,fix(pin))
+if(rays){let a=[o,0,3],z=[goal-50,0,-3*(80-goal)/m];wire(blue,a,[30,0,3],z);wire(red,a,[30,0,0],z)}
+}
+g.bufferData(g.ARRAY_BUFFER,new Float32Array(data),g.STATIC_DRAW);draw()}
+function table(arr){return arr.map(([u,v],i)=>'<tr><td>'+(i+1)+'</td><td>−'+u+'</td><td>−'+fix(v)+'</td><td>'+f(u,v).toFixed(2)+'</td></tr>').join('')}
+function jump(n){step=n;tested=false;pin=step>=4?(mode?45:57):step===3?40:44;update()}
+function move(n){pin=Math.max(5,Math.min(65,+n.toFixed(1)));tested=false;update()}
+function eye(){let dx=Number($('eye').value)*Math.tanh((pin-goal)*.6)
+$('ref').setAttribute('d','M'+(150+dx)+' 4V44')
+$('status').textContent=ok?'Aligned. Check from both sides.':pin<goal?'Move towards a higher bench mark.':'Move towards a lower bench mark.'}
+function update(){
+let n=Math.min(4,rows.length),[u,v]=(mode?notes:practice)[n],two=step>=4
+goal=two?80-v:40;ok=Math.abs(pin-goal)<.01
+$('manual').setAttribute('aria-pressed',!mode);$('replay').setAttribute('aria-pressed',mode)
+$('stage').textContent='STEP '+(step+1)+' / 8 · '+rows.length+' readings saved'
+$('title').textContent=guide[step][0];$('instruction').textContent=guide[step][1]
+$('which').textContent=(two?'Image':'Object')+' pin at '+fix(pin)+' cm';$('pos').value=pin
+$('reading').textContent=two?'Pole 80 cm · O at '+(80-u)+' cm · I at '+fix(pin)+' cm':'Pole 80 cm · Pin at '+fix(pin)+' cm'
+if(step===4)$('instruction').textContent='Trial '+(n+1)+'. Place O at '+(80-u)+' cm, which is '+u+' cm from P. '+(mode?'This replays the notebook with O inside C and I beyond C.':'O is beyond C. Place I between F and C.')
+if(step===6)$('instruction').textContent='u = '+(80-u)+' − 80 = −'+u+' cm. v = '+fix(pin)+' − 80 = −'+fix(80-pin)+' cm. '+(ok?'f = (−'+u+' × −'+v+') / (−'+u+' − '+v+') = '+f(u,v).toFixed(2)+' cm.':'Realign I first.')
+let go=$('go');go.textContent='Next step →';go.onclick=()=>jump(step+1)
+if([2,5,6].includes(step)&&!ok){go.textContent='Align pin';go.onclick=()=>move(goal)}
+else if([2,5,6].includes(step)&&!tested){go.textContent='Check parallax';go.onclick=()=>{tested=true;let i=0,t=setInterval(()=>{$('eye').value=90*sin(++i*Math.PI/16);eye();if(i===32)clearInterval(t)},32);update()}}
+else if(step===5){go.textContent='Calculate row';go.onclick=()=>{step=6;update()}}
+else if(step===6){go.textContent='Record pair';go.onclick=()=>{rows.push([u,v]);if(rows.length===5){step=7;update()}else jump(4)}}
+else if(step===7){go.textContent='See written answer';go.onclick=()=>$('notes').scrollIntoView();$('instruction').textContent='Your five pairs are complete. Add the five focal lengths and divide by 5.'}
+$('back').disabled=!step||step===7;$('rows').innerHTML=table(rows);$('count').textContent='Observations · '+rows.length+' / 5'
+$('mean').textContent=rows.length?'Mean f = '+(rows.reduce((s,[u,v])=>s+f(u,v),0)/rows.length).toFixed(2)+' cm':'f = uv / (u + v)'
+eye();scene(u)}
+$('book').innerHTML=table(notes);$('all').innerHTML=guide.map(([a,b])=>'<li><b>'+a+'</b> · '+b+'</li>').join('')
+$('manual').onclick=()=>{mode=false;rows=[];jump(0)};$('replay').onclick=()=>{mode=true;rows=[];jump(0)}
+$('restart').onclick=()=>{rows=[];jump(0)};$('back').onclick=()=>jump(step-1)
+$('align').onclick=()=>move(goal);$('plus').onclick=()=>move(pin+.1);$('minus').onclick=()=>move(pin-.1)
+$('pos').oninput=e=>move(+e.target.value);$('eye').oninput=()=>{if(ok&&Math.abs(+$('eye').value)>30)tested=true;update()}
+$('ray').onclick=()=>{rays=!rays;update()};$('zoom').oninput=e=>{zoom=+e.target.value;draw()}
+$('reset').onclick=()=>{a=-.28;b=.35;zoom=1;$('zoom').value=1;draw()}
+$('labels').onclick=()=>{$('tags').hidden=!$('tags').hidden;update()}
+cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){a+=e.movementX*.009;b=Math.min(1.55,Math.max(.05,b+e.movementY*.009));draw()}};window.onresize=draw;update()
+</script>

@@ -1,0 +1,184 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voltmeter conversion • Interactive lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#eff4f6;color:#163146;font:16px/1.5 system-ui;padding:14px}h1{font-size:clamp(22px,4vw,34px);margin:0}small,b{color:#006657}button{border:1px solid #b4c8ce;background:white;border-radius:9px;padding:9px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#006657;color:white}nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#scene{position:relative;aspect-ratio:1.56;background:#e2ebef;border-radius:14px;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none}#tags{position:absolute;inset:0;pointer-events:none}span{position:absolute;transform:translate(-50%,-50%);font-weight:650;background:#fffffff0;white-space:nowrap;padding:1px 5px;border-radius:4px;font-size:clamp(9px,1.55vw,16px)}article{background:white;padding:16px 22px;border-radius:12px;margin:14px 0}h2{font-size:19px;margin:0 0 8px}p{margin:7px 0}ol{padding-left:20px}li{margin-bottom:6px}table{width:100%;border-collapse:collapse;text-align:center}th,td{padding:5px;border-bottom:1px solid #ccdadd}th{background:#163146;color:white}#read{color:#006657;font-weight:650}input{width:50%;vertical-align:middle} @media print{body{background:white;font-size:14px;padding:0}#scene{aspect-ratio:1.65}nav,.hide{display:none}article{padding:5px;margin:10px 0}.next{break-before:page}span{font-size:12px}h1{font-size:26px}}
+ 
+body{max-width:1000px}button{padding:8px 10px;min-height:38px}button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}section{min-width:0}article{margin:8px 0;padding:13px}#meter{display:block;width:100%;height:110px}#needle{transition:transform .13s ease-out;transform-origin:150px 104px}
+#status{text-align:center;font-weight:700;color:#a13d1d}#plugs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#plugs button{background:#233c50;color:white;font-size:13px;padding:3px}#plugs button[aria-pressed=true]{background:#ffe1a1;color:#603b0b;border-color:#d19017}
+#plugs button:before{content:'● ';color:#f3c16b}#plugs button[aria-pressed=true]:before{content:'○ ';color:#603b0b}#pos{width:100%;accent-color:#007466}#board{display:flex;align-items:center;gap:5px;justify-content:space-between}#board input{flex:1;min-width:20px}#at,#total{font-weight:700;float:right}#read,small{font-size:13px}#log{font-size:14px}details{margin:14px 0}summary{cursor:pointer;color:#006657;font-weight:700}#mode{margin:7px 0}#mode button{flex:1}#save{background:#163146;color:white}#key[aria-pressed=true]{background:#a23d21}nav{margin:7px 0} #scene{margin-top:8px}
+@media(max-width:720px){body{padding:8px}main{display:block}#mode button{padding:5px;font-size:12px}article{padding:9px}#meter{height:82px}#scene{max-height:265px}button{min-height:34px;padding:6px 8px;font-size:13px}#read{margin:3px 0}nav{gap:4px}#plugs button{min-height:35px}#log{font-size:12px}span{font-size:9px;padding:1px 2px}}
+
+input[type=range]{width:100%;accent-color:#007566}output{float:right;font-weight:bold}#value{font-size:22px;color:#006657;text-align:center}#meter{height:115px}#tip{min-height:46px;font-size:15px}#scene{margin-top:0}#buttons button{flex:1}#buttons{flex-wrap:nowrap}small{display:block}main{grid-template-columns:1.25fr 1fr} @media(max-width:720px){main{display:block}#meter{height:77px}#tip{min-height:0}}
+</style><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 18px;font:600 14px system-ui"><a style="color:#006655" href="index.html#exp6">← All experiments</a><a style="color:#006655" href="notes-6.pdf">Revision PDF ↗</a></div>
+
+<style>input[type=number]{width:88px;font:inherit;border:1px solid #adc1cf;padding:4px;border-radius:5px}#dmm{background:#163146;color:#93f9d8;padding:7px;text-align:center;font:20px monospace;border-radius:8px}#tip{min-height:0}#choices button{flex:1}#value{font-size:18px}details{margin:8px 0}summary{cursor:pointer}</style>
+<small>PHYSICS &nbsp; / &nbsp; PRACTICAL 06</small><h1>Galvanometer to voltmeter</h1>
+<nav><button id="six">6 V · handwritten</button><button id="ten">10 V · printed</button></nav>
+<style>
+#lesson{background:white;border:1px solid #bdd5d6;border-radius:14px;padding:14px;margin:10px 0}
+#lesson h2{font-size:18px;margin:4px 0}#lesson summary{cursor:pointer;font-weight:bold;color:#006657}
+#lesson p{margin:6px 0}#lesson li{margin-bottom:10px}#lesson ol{padding-left:24px}
+#go{background:#006657;color:white;font-weight:bold}#lesson progress{accent-color:#006657;width:100%;height:7px;display:block;margin:6px 0}
+#lesson nav{margin:8px 0}#lesson details{border-top:1px solid #dde8e8;padding-top:8px;margin:8px 0 0}#guideText{font-size:15px}
+#reading{background:#eaf5f2;border-radius:6px;padding:7px;color:#005447;font-size:14px;font-weight:bold}
+#lesson button{min-height:38px}#lesson li::marker{color:#007265;font-weight:bold}
+</style><div id="lesson"><small id="stage"></small><progress id="progress" max="5" value="0"></progress>
+<div aria-live="polite"><h2 id="guideTitle"></h2><p id="guideText"></p><div id="reading"></div></div>
+<nav><button id="prevStep">Back</button><button id="go"></button><button id="see">View circuit ↓</button></nav>
+<details id="allSteps"><summary>Full procedure, observation columns and result</summary><ol><li><b>Choose the required range</b><br>Select 6 V for the handwritten task or 10 V for the printed example above. The diagram is already wired. In the lab start with the supply at zero and the key open. Changing ranges clears the practice table.</li><li><b>Write the given values</b><br>Record the range, galvanometer resistance G, figure of merit k and 30 full-scale divisions. Defaults are inferred from the notebook. For different values, open “Change galvanometer values” below. Convert A/div to µA/div by multiplying by 1,000,000 for that input.</li><li><b>Calculate full-scale current</b><br>Multiply the figure of merit in A/div by 30. For the default k, Iɢ = 2.14 × 10⁻⁵ × 30 = 0.000642 A.</li><li><b>Set the series box</b><br>Calculate R = range / Iɢ − G. The galvanometer already contributes G. Use the value shown below, rounded up to a whole ohm. Remove plugs whose marked values add up to that resistance. The simulator sets it automatically.</li><li><b>Wire the series circuit</b><br>With the power off, connect source (+) to R. Connect the other end of R to G (+). Connect G (−) to the key, and the free key terminal to source (−).</li><li><b>Connect the digital multimeter</b><br>Put the black lead in COM and red lead in V. Select DC volts and a range above the maximum, such as 20 V. Connect red to the source side of R and black to G (−). The DMM spans both R and G.</li><li><b>Calculate the least count</b><br>Divide the selected voltage range by 30. Each division represents 0.2 V for 6 V or ⅓ V for 10 V. Keep the full fraction in calculations.</li><li><b>Start the trial</b><br>Keep the calculated R fixed. At zero source voltage close the key. Raise the source slowly. Stop before the pointer goes beyond 30 divisions.</li><li><b>Record the first three columns</b><br>Write the observation number and the voltage set on the source. Read θ directly from the galvanometer at eye level and enter it in divisions.</li><li><b>Fill the last two columns</b><br>Multiply θ by the least count. For 6 V, a reading of 18 divisions gives 18 × 0.2 = 3.6 V. Enter the actual DMM display separately. Compare the two readings.</li><li><b>Take five readings</b><br>For 6 V try 1.2, 2.4, 3.6, 4.8 and 6.0 V. For 10 V use 3, 4.5, 6, 7.5 and 9 V. Never use the 7.5 or 9 V settings on the 6 V range.</li><li><b>Finish</b><br>Return the source to zero. Open the key and turn off the supply. Compare the two voltage columns for all five rows. Report any discrepancy.</li></ol><b>Result for your answer sheet</b><p>The galvanometer was converted to a 0–___ V voltmeter using ___ Ω in series. The largest observed difference from the DMM was ___ V. State whether the two readings agreed within experimental uncertainty.</p><small>No graph is required.</small></details></div><main><section><div id="scene"><canvas id="view"></canvas><div id="tags"></div></div>
+<nav><button id="reset">Reset view</button><button id="labels">Labels</button></nav>
+<article><svg id="meter" viewBox="0 0 300 127"><g id="marks"></g><path id="needle" d="M148 104 L150 23 L152 104 Z" fill="#db4526"/><circle cx="150" cy="104" r="5" fill="#163146"/></svg><div id="value"></div>
+
+<div id="dmm"></div></article></section><section>
+<article><b>1 · Set the series resistance</b><p id="formula"></p>
+<label>R (Ω) <input type="number" id="r" min="1" max="999999" step="1"></label> <button id="setR">Set calculated R</button>
+<details><summary>Change galvanometer values</summary>
+<p><label>G (Ω) <input id="gval" type="number" value="70" min="1" max="1000"></label></p>
+<label>k (µA/div) <input id="kval" type="number" value="21.4" min="1" max="100" step="0.1"></label> <button id="apply">Apply & restart</button>
+<small>Defaults inferred from the handwritten calculation. Use the values given in your lab.</small></details></article>
+<article><b>2 · Compare the meters</b><nav><button id="key"></button><button id="zero">Source to zero</button></nav>
+<output id="src"></output>DC source<input id="v" type="range" min="0" step="0.1" aria-label="Source voltage">
+<nav id="choices"></nav><p id="tip"></p><button id="save">Record reading</button></article></section></main>
+<article><h2 id="count"></h2><table><thead><tr><th>No.</th><th>Source V</th><th>θ (div)</th><th>θ × LC (V)</th><th>DMM (V)</th></tr></thead><tbody id="rows"></tbody></table><p id="diff"></p>
+<nav><button id="undo">Undo last</button><button id="clear">Clear table</button></nav></article>
+<article><h2>Practice sequence</h2><p>Start at zero with the key open. Set R, close the key and tap each suggested source voltage. Read the needle, multiply by the least count and compare with the digital multimeter. Record five different readings. Return to zero and open the key.</p>
+<p>Drag to rotate the model. The digital multimeter in DC voltage mode spans the entire series pair R + G. Use its V and COM sockets. The simulator assumes an ideal source and DMM. Changing range or applying new G and k starts a fresh table. A whole-ohm resistance is rounded up to avoid exceeding full scale.</p></article>
+<script>
+const $=id=>document.getElementById(id),cv=$('view'),g=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:true}),pr=g&&g.createProgram();if(g){
+function shader(type,src){let s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);g.attachShader(pr,s)}
+shader(g.VERTEX_SHADER,'attribute vec3 v,c; varying vec3 col; uniform mat3 rot; uniform vec2 scale; void main(){vec3 p=rot*v;gl_Position=vec4(p.xy*scale,p.z*.007,1.);col=c;}')
+shader(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}')
+g.linkProgram(pr);g.useProgram(pr);g.enable(g.DEPTH_TEST);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer())
+for(let [i,k] of ['v','c'].entries()){let a=g.getAttribLocation(pr,k);g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,24,12*i)}
+ }else{$('scene').hidden=true;$('reset').hidden=true;$('labels').hidden=true}
+let data=[],tags=[],a=-.12,b=.92,F=false,d=40
+const add=(p,q)=>p.map((x,i)=>x+q[i]),mul=(p,k)=>p.map(x=>x*k),sub=(p,q)=>add(p,mul(q,-1)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u],unit=p=>mul(p,1/Math.hypot(...p)),{sin,cos}=Math
+function face(p,q,r,s,k){let n=unit(cross(sub(q,p),sub(r,p))),l=.58+.42*Math.abs(n[2]*.92-n[0]*.34+n[1]*.2),rgb=[16,8,0].map(i=>((k>>i)&255)*l/255);for(let v of [p,q,r,p,r,s])data.push(...v,...rgb)}
+function box(x,y,z,w,h,t,k){let p=Array.from({length:8},(_,i)=>[x+(i&1?w:-w)/2,y+(i&2?h:-h)/2,z+(i&4?t:0)]);for(let j of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])face(...j.map(i=>p[i]),k)}
+function rod(p,q,r,k){let v=unit(sub(q,p)),u=unit(cross(v,Math.abs(v[2])>.9?[1,0,0]:[0,0,1])),w=cross(v,u),off=i=>add(mul(u,r*cos(i*Math.PI/8)),mul(w,r*sin(i*Math.PI/8)))
+for(let i=0;i<16;i++){let j=off(i),h=off(i+1);face(add(p,j),add(p,h),add(q,h),add(q,j),k);for(let o of [p,q])face(o,add(o,j),add(o,h),o,k)}}
+let dark=0x243849,brass=0xf1bb61,red=0xe44130,blue=0x166fc9,green=0x008d76,metal=0xc7d4db
+function wire(k,...p){for(let i=1;i<p.length;i++)rod(p[i-1],p[i],.39,k)}
+function pin(x,y,z,k=dark){rod([x,y,z],[x,y,z+1.8],.96,k);rod([x,y,z+1.8],[x,y,z+2.1],.62,brass)}
+function label(x,y,z,t){let el=document.createElement('span');el.textContent=t;$('tags').append(el);tags.push([[x,y,z],el])}
+function draw(){if(!g)return;let W=cv.clientWidth,H=cv.clientHeight;cv.width=W*2;cv.height=H*2;g.viewport(0,0,W*2,H*2)
+let m=[cos(a),sin(a)*sin(b),sin(a)*cos(b),-sin(a),cos(a)*sin(b),cos(a)*cos(b),0,cos(b),-sin(b)],z=Math.min(W/120,H/(Math.abs(sin(a))*105+Math.abs(cos(a))*64+8))
+g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniformMatrix3fv(g.getUniformLocation(pr,'rot'),false,m);g.uniform2f(g.getUniformLocation(pr,'scale'),2*z/W,2*z/H);g.drawArrays(g.TRIANGLES,0,data.length/6)
+for(let [p,el] of tags){let f=i=>p.reduce((s,x,j)=>s+x*m[i+3*j],0)*z;el.style.left=W/2+f(0)+'px';el.style.top=H/2-f(1)+'px'}}
+
+
+
+
+let main=false,R=9276,G=70,K=21.4e-6,range=6,now=0,V=0,rows=[],read=0
+const needed=()=>range/(30*K)-G
+function scene(){
+if(!g)return
+data=[];tags=[];$('tags').replaceChildren()
+box(0,0,-2,110,66,2,0xcadbe2)
+function rb(x,y,n,name,scale){
+box(x,y,0,26,15,4,0x93522c);box(x,y,4,26,15,.5,dark)
+for(let i=0;i<10;i++){let u=x-8+4*(i%5),v=y+(i<5?2:-2);if(i<Math.round(n*10/scale))rod([u,v,4.5],[u,v,4.8],1,0x000000);else pin(u,v,4.5,brass)}
+pin(x-12,y,4.5);pin(x+12,y,4.5);label(x,y+8,7,name+' '+n+' Ω')}
+rb(-34,0,R,'R',20000)
+function key(x,y,state,name){
+box(x,y,0,15,7,1.5,dark);pin(x-5,y,1.5);pin(x+5,y,1.5)
+rod([x-5,y,3],state?[x+5,y,3]:[x+3,y,8],.75,brass);label(x,y-6,3,name+(state?' closed':' open'))}
+
+key(28,-23,main,'Key')
+box(-14,-23,0,23,10,5,dark);pin(-23,-23,5,red);pin(-5,-23,5);label(-14,-23,7,'+ '+V.toFixed(1)+' V −')
+box(-7,21,0,31,15,4,0xe3a127);box(-7,21,4,23,10,1,dark)
+pin(-20,21,4,red);pin(6,21,4);label(-7,21,6,'DMM '+(main?V:0).toFixed(2)+' V')
+label(-20,26,6,'V');label(6,26,6,'COM')
+wire(red,[-46,0,6],[-46,21,3],[-20,21,5.6])
+wire(blue,[6,21,5.6],[32,21,3],[32,0,3],[17,0,5.5])
+box(6,0,0,25,15,4,dark);box(6,0,4,18,12,.5,0xfffafa)
+for(let k=-6;k<=6;k++){let t=k*.17;rod([6+8*sin(t),-4+8*cos(t),4.7],[6+9*sin(t),-4+9*cos(t),4.7],.12,dark)}
+let t=Math.min(1,now/30)*1.02
+rod([6,-4,5],[6+8.7*sin(t),-4+8.7*cos(t),5],.26,red);pin(-5,0,4,red);pin(17,0,4);label(6,-8,5,'+ G −')
+wire(red,[-23,-23,6.5],[-48,-23,2],[-48,0,6],[-46,0,6])
+wire(red,[-22,0,6],[-12,0,6],[-5,0,5.5])
+
+wire(dark,[17,0,5.5],[42,0,2],[42,-23,2],[33,-23,3])
+wire(dark,[23,-23,3],[-5,-23,6.5])
+g.bufferData(g.ARRAY_BUFFER,new Float32Array(data),g.STATIC_DRAW);draw()}
+function update(){
+let u=main?V:0;now=u/((R+G)*K);read=now*range/30
+$('needle').style.transform='rotate('+Math.min(30,now)*2+'deg)'
+$('value').textContent=now>30?'Over range':now.toFixed(2)+' div × '+(range===6?'0.2':'⅓')+' = '+read.toFixed(2)+' V'
+$('dmm').textContent='DC  '+u.toFixed(2)+' V'
+$('src').textContent=V.toFixed(1)+' V';$('v').value=V
+$('key').textContent=main?'Open key':'Close key'
+$('key').disabled=!main&&V>0
+$('r').disabled=$('setR').disabled=main
+$('formula').textContent='R = '+range+' / '+(K*30).toPrecision(5)+' − '+G+' = '+needed().toFixed(2)+' Ω'
+$('tip').textContent=!main?(V?'Set the source to zero first.':'Check R, then close the key.'):now>30?'Reduce voltage immediately. Set R with the key open.':!V?'Select a voltage below or at full scale.':'Difference = '+Math.abs(read-u).toFixed(3)+' V'
+$('save').disabled=!main||V===0||now>30||rows.some(r=>r[0]===V)
+$('rows').innerHTML=rows.map(([v,t,w],i)=>'<tr><td>'+(i+1)+'</td><td>'+v.toFixed(1)+'</td><td>'+t.toFixed(2)+'</td><td>'+w.toFixed(2)+'</td><td>'+v.toFixed(2)+'</td></tr>').join('')
+$('count').textContent='Practice readings · '+rows.length+' / 5'
+$('diff').textContent=rows.length?'Largest difference = '+Math.max(...rows.map(r=>Math.abs(r[2]-r[0]))).toFixed(3)+' V':'Ideal model · record actual readings in your exam.'
+scene()}
+function setup(n){
+range=n;main=false;V=0;rows=[];R=Math.ceil(needed());$('r').value=R;$('v').max=n
+$('six').setAttribute('aria-pressed',n===6);$('ten').setAttribute('aria-pressed',n===10)
+$('choices').replaceChildren()
+for(let w of (n===6?[1.2,2.4,3.6,4.8,6]:[3,4.5,6,7.5,9])){let q=document.createElement('button');q.textContent=w+' V';q.onclick=()=>{V=w;update()};$('choices').append(q)}
+update()}
+$('six').onclick=()=>setup(6);$('ten').onclick=()=>setup(10)
+$('apply').onclick=()=>{let h=+$('gval').value,k=+$('kval').value;if(h<1||h>1000||k<1||k>100)return alert('Use G from 1 to 1000 Ω and k from 1 to 100 µA/div.');G=h;K=k/1e6;setup(range)}
+$('setR').onclick=()=>{R=Math.ceil(needed());$('r').value=R;rows=[];update()}
+$('r').onchange=e=>{R=Math.min(999999,Math.max(1,Math.round(+e.target.value)));$('r').value=R;rows=[];update()}
+$('key').onclick=()=>{main=!main;update()}
+$('zero').onclick=()=>{V=0;update()}
+$('v').oninput=e=>{V=+e.target.value;update()}
+$('save').onclick=()=>{if(!$('save').disabled)rows.push([V,now,read]);update()}
+$('clear').onclick=()=>{rows=[];update()}
+$('undo').onclick=()=>{rows.pop();update()}
+for(let i=-30;i<=30;i++){
+let t=i*Math.PI/90
+$('marks').innerHTML+='<path d="M150 23V'+(i%5?27:32)+'" stroke="#163146" transform="rotate('+i*2+' 150 104)"/>'+(i%10?'':'<text font-size="12" text-anchor="middle" x="'+(150+96*sin(t))+'" y="'+(108-96*cos(t))+'">'+i+'</text>')}
+$('reset').onclick=()=>{a=-.12;b=.92;draw()}
+$('labels').onclick=()=>{$('tags').hidden=!$('tags').hidden;update()}
+cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){a+=e.movementX*.009;b=Math.min(1.55,Math.max(.28,b+e.movementY*.009));draw()}};window.onresize=draw;setup(6)
+
+const prep=[["Choose the required range", "Select 6 V for the handwritten task or 10 V for the printed example above. The diagram is already wired. In the lab start with the supply at zero and the key open. Changing ranges clears the practice table."], ["Write the given values", "Record the range, galvanometer resistance G, figure of merit k and 30 full-scale divisions. Defaults are inferred from the notebook. For different values, open \u201cChange galvanometer values\u201d below. Convert A/div to \u00b5A/div by multiplying by 1,000,000 for that input."], ["Calculate full-scale current", "Multiply the figure of merit in A/div by 30. For the default k, I\u0262 = 2.14 \u00d7 10\u207b\u2075 \u00d7 30 = 0.000642 A."], ["Set the series box", "Calculate R = range / I\u0262 \u2212 G. The galvanometer already contributes G. Use the value shown below, rounded up to a whole ohm. Remove plugs whose marked values add up to that resistance. The simulator sets it automatically."], ["Wire the series circuit", "With the power off, connect source (+) to R. Connect the other end of R to G (+). Connect G (\u2212) to the key, and the free key terminal to source (\u2212)."], ["Connect the digital multimeter", "Put the black lead in COM and red lead in V. Select DC volts and a range above the maximum, such as 20 V. Connect red to the source side of R and black to G (\u2212). The DMM spans both R and G."], ["Calculate the least count", "Divide the selected voltage range by 30. Each division represents 0.2 V for 6 V or \u2153 V for 10 V. Keep the full fraction in calculations."]]
+
+let page=0
+function coach(){
+let n=rows.length
+$('progress').value=Math.min(5,n)
+$('prevStep').disabled=page===0
+function show(title,body,action,fn){
+ $('guideTitle').textContent=title;$('guideText').textContent=body
+ $('go').textContent=action;$('go').onclick=fn
+}
+function click(id){return () => $(id).onclick()}
+$('stage').textContent='SETUP  '+(page+1)+' / '+prep.length+'   ·   '+n+' readings saved'
+$('reading').textContent=range+' V range · G = '+G+' Ω · k = '+(K*1e6).toFixed(2)+' µA/div · R required = '+needed().toFixed(2)+' Ω · R set = '+R+' Ω · Source = '+V.toFixed(1)+' V · Key '+(main?'closed':'open')
+if(page<prep.length){return show(...prep[page],page===prep.length-1?'Start guided practice':'Next step →',()=>{page++;coach()})}
+$('stage').textContent=n>=5?'FINAL CHECK':'TRIAL '+(n+1)+' / 5   ·   '+n+' saved'
+const finish=()=>show('Write the result','Use the means or comparisons below the table. Open the full procedure for the result sentence. No graph is required.','See my readings',()=>$('rows').scrollIntoView({block:'center'}))
+
+const sets=range===6?[1.2,2.4,3.6,4.8,6]:[3,4.5,6,7.5,9]
+if(n>=5){
+ if(V)return show('Return to zero','Reduce the variable supply to zero before you disconnect it.','Set 0 V',click('zero'))
+ if(main)return show('Open the key','Disconnect the circuit and switch off the supply.','Open key',click('key'))
+ return finish()
+}
+if(R!==Math.ceil(needed())){
+ if(V)return show('Check the series box','Reduce voltage to zero before adjusting R.','Set 0 V',click('zero'))
+ if(main)return show('Open the circuit','Open the key before setting the calculated R.','Open key',click('key'))
+ return show('Restore calculated resistance','Set R to '+Math.ceil(needed())+' Ω. This starts a fresh table.','Set R',click('setR'))
+}
+if(!main&&V)return show('Begin at zero','Reduce the source to zero before closing the key.','Set 0 V',click('zero'))
+if(!main)return show('1 · Close the key','Check the series resistance. The two meters should read zero with the source at zero.','Close key',click('key'))
+let idx=sets.findIndex(w=>!rows.some(r=>r[0]===w)),w=sets[idx]
+if(V!==w)return show('2 · Set the source to '+w+' V','Keep R fixed. Adjust the source slider or use the button. In the lab turn the voltage knob slowly.','Set '+w+' V',()=>$('choices').children[idx].onclick())
+return show('3 · Fill in the observation row','Source = '+V+' V. Read θ = '+now.toFixed(2)+' divisions. Multiply by '+(range===6?'0.2':'⅓')+' V/div to get '+read.toFixed(2)+' V. Enter the independent DMM reading of '+V.toFixed(2)+' V in the last column.','Record this row',click('save'))
+
+}
+$('prevStep').onclick=()=>{page=Math.max(0,page-1);coach()}
+$('see').onclick=()=>$('scene').scrollIntoView({block:'center'})
+const previousUpdate=update
+update=function(){previousUpdate();coach()}
+coach()
+</script>
